@@ -1,0 +1,301 @@
+messy_text,true_part_number,category,ambiguous,has_typo,difficulty
+CR0603JR-070RL,RES-0603-0R,resistor,False,True,hard
+CA-RJ45-MAG,CON-RJ45-MAG-THT,connector,False,False,medium
+  100 res  ,RES-0603-100R,resistor,True,False,hard
+226 0603 ceramic,CAP-0603-22U-10V,capacitor,False,False,medium
+R R0 0805,RES-0805-0R,resistor,False,True,hard
+MMBT3904,Q-MMBT3904,transistor,False,False,easy
+r 10k 0603,RES-0603-10K,resistor,False,False,medium
+0.1UF CAP 50V,CAP-0603-100N-50V,capacitor,False,False,medium
+rc0402fr-071ml (cut tape),RES-0402-1M,resistor,False,False,medium
+100pf 0402,CAP-0402-100P-50V,capacitor,False,False,medium
+cap 1n 0805 50V,CAP-0805-1N-50V,capacitor,False,False,medium
+  3.3kr 0805 smd resistor  ,RES-0805-3.3K,resistor,False,False,medium
+470 res,RES-0805-470R,resistor,False,False,medium
+LDO 3.3V 800MA SOT-223,IC-TLV1117-33,ic_power,False,False,medium
+PIC16F1847 (cut tape),IC-PIC16F1847,ic_mcu,False,False,medium
+resistor 1m 0603,RES-0603-1M,resistor,False,False,medium
+250x r 22k 0805,RES-0805-22K,resistor,False,False,medium
+22uH ind,IND-0603-22UH,inductor,False,False,medium
+BSS138,Q-BSS138,transistor,False,False,easy
+100R 0603 MD resistor,RES-0603-100R,resistor,False,True,hard
+CAP 10N 0402 50V (CUT TAPE),CAP-0402-10N-50V,capacitor,False,False,medium
+50X R 1000R 0603,RES-0603-100R,resistor,False,True,hard
+resistor 100k 0402,RES-0402-100K,resistor,False,False,medium
+22pF 0805 (cut tape),CAP-0805-22P-50V,capacitor,False,False,medium
+100x CC0805KRX5R16BB106,CAP-0805-10U-16V,capacitor,False,False,medium
+LQ44-74UH,IND-4x4mm-47UH,inductor,False,True,hard
+HH-SCREW-M3,MECH-SCREW-M3-6,mechanical,False,False,medium
+cap 1u 0402 25v,CAP-0402-1U-25V,capacitor,False,False,medium
+  R 1K 0805  ,RES-0805-1K,resistor,False,False,medium
+resistor 15k 0603,RES-0603-15K,resistor,False,False,medium
+  4.7uF 0402  ,CAP-0402-4U7-16V,capacitor,False,False,medium
+1.5KR 0603 SMD resistor,RES-0603-1.5K,resistor,False,False,medium
+22uf cap 10v,CAP-0603-22U-10V,capacitor,True,False,hard
+irlml6402,Q-IRLML6402,transistor,False,False,easy
+  RESISTOR 33K 0402  ,RES-0402-33K,resistor,False,False,medium
+xtal 25mhz,XTL-25MHZ,crystal,False,False,medium
+250x ca-tb-2p terminal,CON-TB-2P-5.08,connector,False,False,medium
+50x CC0402KRC0G50BB102,CAP-0402-1N-50V,capacitor,False,False,medium
+  MLCC 10PF 50V 0603  ,CAP-0603-10P-50V,capacitor,False,False,medium
+resistor 15k 0402,RES-0402-15K,resistor,False,False,medium
+ESP32-C3-MINI-1,IC-ESP32,ic_mcu,False,False,easy
+100R 0603S MD resistor,RES-0603-100R,resistor,False,True,hard
+100x 3.3k ohm 1% 0805,RES-0805-3.3K,resistor,False,False,medium
+resistor 22k 0805,RES-0805-22K,resistor,False,False,medium
+RESISTOR 1.5K 0603 (CUT TAPE),RES-0603-1.5K,resistor,False,False,medium
+resistor 22 0402 (cut tape),RES-0402-22R,resistor,False,False,medium
+cc0805krc0g50bb101,CAP-0805-100P-50V,capacitor,False,False,easy
+50x 10nF 0603,CAP-0603-10N-50V,capacitor,False,False,medium
+50x TLV1117,IC-TLV1117-33,ic_power,False,False,medium
+bc8847,Q-BC847,transistor,False,True,hard
+sma edge-launch jack 50 ohm edge,CON-SMA-EDGE-50R,connector,False,False,medium
+50x cap 100p 0805 50v,CAP-0805-100P-50V,capacitor,False,False,medium
+LQ444-2R2UH,IND-4x4mm-2.2UH,inductor,False,True,hard
+475 0805 ceramic,CAP-0805-4U7-16V,capacitor,False,False,medium
+10x 15kr 0603 smd resistor,RES-0603-15K,resistor,False,False,medium
+10K res,RES-0805-10K,resistor,True,False,hard
+L-0603-YEL,LED-0603-YELLOW,led,False,True,hard
+LT1763CS8 low-noise,IC-LT1763CS8-5,ic_power,False,False,medium
+1000x mlcc 1nf 5v0 0603,CAP-0603-1N-50V,capacitor,False,True,hard
+inductor 1uH 4x4mm,IND-4x4mm-1UH,inductor,False,False,medium
+100x MLCC 100pF 50V 0603,CAP-0603-100P-50V,capacitor,False,False,medium
+  blue led 0805  ,LED-0805-BLUE,led,False,False,medium
+MIC5219,IC-MIC5219-3.3YM5,ic_power,False,False,medium
+250x resistor 120 0805,RES-0805-120R,resistor,False,False,medium
+  QW2012-32.768KHZ  ,XTL-32.768KHZ,crystal,False,False,easy
+4.7uf cap 16v,CAP-0402-4U7-16V,capacitor,True,False,hard
+CAP 10N 0805 50V,CAP-0805-10N-50V,capacitor,False,False,medium
+RC0805FR-071ML (cut tape),RES-0805-1M,resistor,False,False,medium
+HHH-SCREW-M3 SCREW,MECH-SCREW-M3-6,mechanical,False,True,hard
+LQ0402-22NH,IND-0402-22NH,inductor,False,False,easy
+  cap 4.7u 0603 16V  ,CAP-0603-4U7-16V,capacitor,False,False,medium
+100x pin header 2x5 1.27mm (swd) tht,CON-HDR-2X5-1.27,connector,False,False,medium
+CC0402KRX5R16BB106,CAP-0402-10U-16V,capacitor,False,False,easy
+led greeen,LED-0805-GREEN,led,True,True,hard
+4.7K RES (CUT TAPE),RES-0805-4.7K,resistor,True,False,hard
+1000x Crystal 16MHz 20pF,XTL-16MHZ,crystal,False,False,medium
+0.001uf cap 50v,CAP-0603-1N-50V,capacitor,True,False,hard
+PIC16F1847 mcu,IC-PIC16F1847,ic_mcu,False,False,medium
+r 3k3 0603,RES-0603-3.3K,resistor,False,False,medium
+3.3 kres,RES-0603-3.3K,resistor,True,True,hard
+1uf cap 25v,CAP-0402-1U-25V,capacitor,True,False,hard
+r 22r 063,RES-0603-22R,resistor,False,True,hard
+1000x 1N4148W switching,DIO-1N4148W,diode,False,False,medium
+MMBT3904 npn (cut tape),Q-MMBT3904,transistor,False,False,medium
+  SMAJ24A  ,DIO-SMAJ24A,diode,False,False,easy
+4.7uF cap 16V,CAP-0805-4U7-16V,capacitor,True,False,hard
+ql44-1uh,IND-4x4mm-1UH,inductor,False,True,hard
+22 res,RES-0603-22R,resistor,True,False,hard
+XTAL 16MHZ,XTL-16MHZ,crystal,False,False,medium
+LT-0603-BLU,LED-0603-BLUE,led,False,False,easy
+  mlcc 10nf 50v 0402  ,CAP-0402-10N-50V,capacitor,False,False,medium
+1000x resistor 4.7 0805,RES-0805-4.7K,resistor,False,True,hard
+103 00402 ceramic,CAP-0402-10N-50V,capacitor,False,True,hard
+1000x 4.7Fu 0402,CAP-0402-4U7-16V,capacitor,False,True,hard
+1nf 0402,CAP-0402-1N-50V,capacitor,False,False,medium
+xc6206p332mr ldo,IC-XC6206P332MR,ic_power,False,False,medium
+cc0603krx7r25bb105,CAP-0603-1U-25V,capacitor,False,False,easy
+resistor 1k 0805 (cut tape),RES-0805-1K,resistor,False,False,medium
+mlcc 10u f16v 0402,CAP-0402-10U-16V,capacitor,False,True,hard
+4.7K res (cut tape),RES-0402-4.7K,resistor,True,False,hard
+Schottky dual 30V 200mA SOT-23,DIO-BAT54S,diode,False,False,medium
+100x 22uF cap 10V,CAP-0402-22U-10V,capacitor,True,False,hard
+50x 1k res,RES-0805-1K,resistor,False,False,medium
+resistor 1.5k 0603,RES-0603-1.5K,resistor,False,False,medium
+102 0402 ceramic,CAP-0402-1N-50V,capacitor,False,False,medium
+CC1101RGPR (CUT TAPE),IC-CC1101RGPR,ic_rf,False,False,medium
+HH-SHIELD-20X20,MECH-SHIELD-20X20,mechanical,False,False,easy
+10x 10pF 0603,CAP-0603-10P-50V,capacitor,False,False,medium
+0rr 0805 smd resistor,RES-0805-0R,resistor,False,False,medium
+resistor 1120 0805,RES-0805-120R,resistor,False,True,hard
+r 100r 0805,RES-0805-100R,resistor,False,False,medium
+HH-STANDOFF-M3,MECH-STANDOFF-M3-10,mechanical,False,False,medium
+1MR 0402 SMD resistor,RES-0402-1M,resistor,False,False,medium
+10pF 0805,CAP-0805-10P-50V,capacitor,False,False,medium
+22 ohm 1% 0402,RES-0402-22R,resistor,False,False,medium
+QW3225-12MHZ (cut tape),XTL-12MHZ,crystal,False,False,medium
+STM32G031K8T6,IC-STM32G031K8T6,ic_mcu,False,False,easy
+R 100R 0603,RES-0603-100R,resistor,False,False,medium
+MLCC 4.7uF 16V 0402,CAP-0402-4U7-16V,capacitor,False,False,medium
+resistor 100k 0805,RES-0805-100K,resistor,False,False,medium
+0 Rohm 1% 0805,RES-0805-0R,resistor,False,True,hard
+inductor .7uH 4x4mm,IND-4x4mm-4.7UH,inductor,False,True,hard
+10x CC1101RGPR,IC-CC1101RGPR,ic_rf,False,False,medium
+50x sky13317 ssp3t,IC-SKY13317-373LF,ic_rf,False,True,hard
+10X R 51R 0805,RES-0805-51R,resistor,False,False,medium
+BZT52C3V3 zener,DIO-BZT52C3V3,diode,False,False,medium
+10nF 0402,CAP-0402-10N-50V,capacitor,False,False,medium
+FDN340P p-mosfet,Q-FDN340P,transistor,False,False,medium
+100x MLCC 1uF 25V 0805,CAP-0805-1U-25V,capacitor,False,False,medium
+ATMEGA328P-AU,IC-ATMEGA328P,ic_mcu,False,False,easy
+n-mosfet 30v 5.8a sot-23,Q-AO3400,transistor,False,False,medium
+mllcc 22pf 50v 0402,CAP-0402-22P-50V,capacitor,False,True,hard
+cap 10n 0603 50v,CAP-0603-10N-50V,capacitor,False,False,medium
+250x rc0402fr-0715kl,RES-0402-15K,resistor,False,False,medium
+cc0805krc0g50bb102,CAP-0805-1N-50V,capacitor,False,False,easy
+RP2040,IC-RP2040,ic_mcu,False,False,easy
+MMBT3904 npn,Q-MMBT3904,transistor,False,False,medium
+226 0603 ceramic,CAP-0603-22U-10V,capacitor,False,False,medium
+  RESISTOR 10K 0402  ,RES-0402-10K,resistor,False,False,medium
+BGA2869,IC-BGA2869,ic_rf,False,False,easy
+mcp73831t li-ion,IC-MCP73831T-2ACI,ic_power,False,False,medium
+10x r 3k3 0603,RES-0603-3.3K,resistor,False,False,medium
+10uf cap 16v (cut tape),CAP-0402-10U-16V,capacitor,True,False,hard
+inductor 4.7uH 4x4mm,IND-4x4mm-4.7UH,inductor,False,False,medium
+HH-SCREWW-M3,MECH-SCREW-M3-6,mechanical,False,True,hard
+PIC16FF1847-I/SO,IC-PIC16F1847,ic_mcu,False,True,hard
+mlcc 1uf 25v 0402 (cut tape),CAP-0402-1U-25V,capacitor,False,False,medium
+ADF4351BCPZ (CUT TAPE),IC-ADF4351BCPZ,ic_rf,False,False,medium
+10F 0805 (cut tape),CAP-0805-10U-16V,capacitor,False,True,hard
+47r 0603 smd resistor,RES-0603-47R,resistor,False,False,medium
+LQ0402-22NH,IND-0402-22NH,inductor,False,False,easy
+3.3k ohm 1% 0805 (cut tape),RES-0805-3.3K,resistor,False,False,medium
+1.5K res,RES-0603-1.5K,resistor,True,False,hard
+n-mosfet 50v 220ma logi clevel sot-23,Q-BSS138,transistor,False,True,hard
+0RR 0603 SMD resistor,RES-0603-0R,resistor,False,False,medium
+2N7002,Q-2N7002,transistor,False,False,easy
+1uf cap 25v,CAP-0603-1U-25V,capacitor,True,False,hard
+bav99,DIO-BAV99,diode,False,False,easy
+R 1M 0805,RES-0805-1M,resistor,False,False,medium
+ql0402-22nh,IND-0402-22NH,inductor,False,True,hard
+22PF 0402,CAP-0402-22P-50V,capacitor,False,False,medium
+4.7K ohm 1% 0805 (cut tape),RES-0805-4.7K,resistor,False,False,medium
+3.3K ohm 1% 0805,RES-0805-3.3K,resistor,False,False,medium
+  FDN340P p-mosfet  ,Q-FDN340P,transistor,False,False,medium
+0r ohm 1% 0603,RES-0603-0R,resistor,False,False,medium
+hmc311sst89e,IC-HMC311ST89E,ic_rf,False,True,hard
+51R 0805 SMD RESISTOOR,RES-0805-51R,resistor,False,True,hard
+MLCC 22uF 10V 0805,CAP-0805-22U-10V,capacitor,False,False,medium
+cap 10p 0603 50V,CAP-0603-10P-50V,capacitor,False,False,medium
+4.7uF 0603 (cut tape),CAP-0603-4U7-16V,capacitor,False,False,medium
+102 0402 CERAMIC,CAP-0402-1N-50V,capacitor,False,False,medium
+22r 0402 smd resistor,RES-0402-22R,resistor,False,False,medium
+120r 0603 smmd resistor,RES-0603-120R,resistor,False,True,hard
+resistor 120 0805,RES-0805-120R,resistor,False,False,medium
+250x 15K rres,RES-0402-15K,resistor,True,True,hard
+green led  0805 (cut tape),LED-0805-GREEN,led,False,True,hard
+AO3401 p-mosfet,Q-AO3401,transistor,False,False,medium
+white led 0603,LED-0603-WHITE,led,False,False,medium
+inductor 100uh 1210,IND-1210-100UH,inductor,False,False,medium
+1000x CC0603KRC0G50BB220,CAP-0603-22P-50V,capacitor,False,False,medium
+RC0805FR-074K7L,RES-0805-4.7K,resistor,False,False,easy
+lt1763cs8,IC-LT1763CS8-5,ic_power,False,False,medium
+  10K RES  ,RES-0805-10K,resistor,True,False,hard
+RC0805FR-0710KL,RES-0805-10K,resistor,False,False,easy
+100X AMS1117-3.3,IC-AMS1117-3.3,ic_power,False,False,medium
+22uF cap 10V,CAP-0402-22U-10V,capacitor,True,False,hard
+RC0805FR-07100RL (cut tape),RES-0805-100R,resistor,False,False,medium
+cap 22u 0402 10V,CAP-0402-22U-10V,capacitor,False,False,medium
+AMS1117,IC-AMS1117-3.3,ic_power,False,False,medium
+CC0603KRC0G50BB101,CAP-0603-100P-50V,capacitor,False,False,easy
+INDUCTOR 22NH 0402 (CUT TAPE),IND-0402-22NH,inductor,False,False,medium
+mlcc 22pf 50v 0402,CAP-0402-22P-50V,capacitor,False,False,medium
+STM32G031K8T6 (CUT TAPE),IC-STM32G031K8T6,ic_mcu,False,False,medium
+RC0805FR-071KL,RES-0805-1K,resistor,False,False,easy
+P-MOSFET 30V 4A SOT-23,Q-AO3401,transistor,False,False,medium
+22uF 0402,CAP-0402-22U-10V,capacitor,False,False,medium
+SS34,DIO-SS34,diode,False,False,easy
+LT763CS8 low-noise,IC-LT1763CS8-5,ic_power,False,True,hard
+0R ohm 1% 0603,RES-0603-0R,resistor,False,False,medium
+cap 100n 0603 50V,CAP-0603-100N-50V,capacitor,False,False,medium
+CC0402KRC0G50BB102,CAP-0402-1N-50V,capacitor,False,False,easy
+4.7kr 0805 smd resistor,RES-0805-4.7K,resistor,False,False,medium
+rc0805fr-07470rl,RES-0805-470R,resistor,False,False,easy
+resistor 100 0603,RES-0603-100R,resistor,False,False,medium
+  1uF cap 25V  ,CAP-0603-1U-25V,capacitor,True,False,hard
+LQ44-1UH,IND-4x4mm-1UH,inductor,False,False,easy
+QW3225-12MHZ,XTL-12MHZ,crystal,False,False,easy
+CA-SMA-EDGE sma,CON-SMA-EDGE-50R,connector,False,False,medium
+US1M,DIO-US1M,diode,False,False,easy
+1000x 1.5k ohm 1% 0603,RES-0603-1.5K,resistor,False,False,medium
+103 0603 ceramic,CAP-0603-10N-50V,capacitor,False,False,medium
+100K ohm 1% 0805,RES-0805-100K,resistor,False,False,medium
+RC0805JR-070RL,RES-0805-0R,resistor,False,False,easy
+33KR 0402 SMD RESISTOR,RES-0402-33K,resistor,False,False,medium
+22 OHM 1% 0402,RES-0402-22R,resistor,False,False,medium
+  HH-SHEILD  ,MECH-SHIELD-20X20,mechanical,False,True,hard
+n-mosfet 60v 115ma sot-23,Q-2N7002,transistor,False,False,medium
+cc0603krx5r16bb106,CAP-0603-10U-16V,capacitor,False,False,easy
+1000x CC0805KCR0G50BB220,CAP-0805-22P-50V,capacitor,False,True,hard
+100 ohm 1% 0805 (cut tape),RES-0805-100R,resistor,False,False,medium
+50x MLCC 10pF 50V 0603,CAP-0603-10P-50V,capacitor,False,False,medium
+250x 10uf cap 16v,CAP-0805-10U-16V,capacitor,True,False,hard
+106 0805 ceramic,CAP-0805-10U-16V,capacitor,False,False,medium
+cap 4.7u 0603 16V,CAP-0603-4U7-16V,capacitor,False,False,medium
+TPS543331DR buck,IC-TPS54331DR,ic_power,False,True,hard
+MCP73831T,IC-MCP73831T-2ACI,ic_power,False,False,medium
+RC0603FR-071KL (cut tape),RES-0603-15K,resistor,False,True,hard
+TPS62160DSG buck,IC-TPS62160DSG,ic_power,False,False,medium
+resistor 4.7k 0805,RES-0805-4.7K,resistor,False,False,medium
+CA-USB-C-16P-SMD,CON-USB-C-16P-SMD,connector,False,False,easy
+1KR 0805 SMD resistor,RES-0805-1K,resistor,False,False,medium
+BGA2869,IC-BGA2869,ic_rf,False,False,easy
+  GREEN LE 0603  ,LED-0603-GREEN,led,False,True,hard
+rubbber foot 8mm -,MECH-FOOT-RUBBER-8,mechanical,False,True,hard
+100 ohm 1% 0805,RES-0805-100R,resistor,False,False,medium
+1000x STM32F103C8T6,IC-STM32F103C8T6,ic_mcu,False,False,medium
+100x rc0402fr-0710kl,RES-0402-10K,resistor,False,False,medium
+R 1K 0805,RES-0805-1K,resistor,False,False,medium
+22 res,RES-0402-22R,resistor,True,False,hard
+R2P040,IC-RP2040,ic_mcu,False,True,hard
+0.001uf cap 50v,CAP-0805-1N-50V,capacitor,True,False,hard
+RESISTOR 120 063,RES-0603-120R,resistor,False,True,hard
+250x HH-SCREEW-M3,MECH-SCREW-M3-6,mechanical,False,True,hard
+  XC6206P332MR  ,IC-XC6206P332MR,ic_power,False,False,easy
+RC0603FR-07120RL,RES-0603-120R,resistor,False,False,easy
+100x MLCC 10uF 16V 0805,CAP-0805-10U-16V,capacitor,False,False,medium
+LM2596S,IC-LM2596S-5.0,ic_power,False,False,medium
+CA-JSTS-H,CON-JST-SH-4P,connector,False,True,hard
+100 ohm 1% 0805,RES-0805-100R,resistor,False,False,medium
+100 0402 ceramic,CAP-0402-10P-50V,capacitor,False,False,medium
+250X AO33400,Q-AO3400,transistor,False,True,hard
+  lq042-4r7nh  ,IND-0402-4.7NH,inductor,False,True,hard
+bav99,DIO-BAV99,diode,False,False,easy
+CAA-TB-2P-5.08,CON-TB-2P-5.08,connector,False,True,hard
+10x LDO 3.3V 1A SOT-223,IC-AMS1117-3.3,ic_power,False,False,medium
+.33KR 0603 SMD resistor,RES-0603-3.3K,resistor,False,True,hard
+LED blue,LED-0603-BLUE,led,True,False,hard
+r 10k 805,RES-0805-10K,resistor,False,True,hard
+TPS622160DSG buck,IC-TPS62160DSG,ic_power,False,True,hard
+esd protection 5v bidirectional sod-923,DIO-ESD9B5.0,diode,False,False,medium
+100K res,RES-0402-100K,resistor,True,False,hard
+r 51r 0805 (cut tape),RES-0805-51R,resistor,False,False,medium
+1000x resistor 3.3k 0603,RES-0603-3.3K,resistor,False,False,medium
+resistor 0r 0603,RES-0603-0R,resistor,False,False,medium
+CC0805KRC0G50BB101 (cut tape),CAP-0805-100P-50V,capacitor,False,False,medium
+1.5K res,RES-0402-1.5K,resistor,True,False,hard
+resistor 3.3k 0603,RES-0603-3.3K,resistor,False,False,medium
+resistor 1m 085,RES-0805-1M,resistor,False,True,hard
+RC0402FR-0710KL (CUT TAPE),RES-0402-10K,resistor,False,False,medium
+MLCC 10nF 50V 0603,CAP-0603-10N-50V,capacitor,False,False,medium
+MBR0540,DIO-MBR0540,diode,False,False,easy
+250X 101 0402 CERAMIC,CAP-0402-100P-50V,capacitor,False,False,medium
+bss138,Q-BSS138,transistor,False,False,easy
+rc0603fr-073k3l (cut tape),RES-0603-3.3K,resistor,False,False,medium
+4.7uf cap 16v,CAP-0603-4U7-16V,capacitor,True,False,hard
+cap 10p 0805 50V,CAP-0805-10P-50V,capacitor,False,False,medium
+1000x SKY13317-373LF,IC-SKY13317-373LF,ic_rf,False,False,medium
+resistor 1m 0402,RES-0402-1M,resistor,False,False,medium
+10x RC003JR-070RL,RES-0603-0R,resistor,False,True,hard
+mlccc 100pf 50v 0402 (cut tape),CAP-0402-100P-50V,capacitor,False,True,hard
+1000x MLCC 4.7u F16V 0603,CAP-0603-4U7-16V,capacitor,False,True,hard
+mlcc 1uf 25v 0402,CAP-0402-1U-25V,capacitor,False,False,medium
+1nf 0805,CAP-0805-1N-50V,capacitor,False,False,medium
+1000X 3.3K OHM 1% 0603,RES-0603-3.3K,resistor,False,False,medium
+47R 0603 SMD RESISTOR,RES-0603-47R,resistor,False,False,medium
+103 0402 ceramic,CAP-0402-10N-50V,capacitor,False,False,medium
+mcu arm cortex-m3 64kb flash lqfp-48,IC-STM32F103C8T6,ic_mcu,False,False,medium
+MCU AVR 8-bit 32KB flash TQFP-32,IC-ATMEGA328P,ic_mcu,False,False,medium
+PNP 40V 200m ASOT-23,Q-MMBT3906,transistor,False,True,hard
+50x 33K ohm 1% 0402,RES-0402-33K,resistor,False,False,medium
+qw2520-25mhz,XTL-25MHZ,crystal,False,False,easy
+0.0001uF cap 50V,CAP-0402-100P-50V,capacitor,True,False,hard
+CA-JST-PH JST,CON-JST-PH-2P,connector,False,False,medium
+100 res,RES-0603-100R,resistor,True,False,hard
+white led 0603,LED-0603-WHITE,led,False,False,medium
+1000x AO3401,Q-AO3401,transistor,False,False,medium
+100 RES,RES-0805-100R,resistor,True,False,hard
+250x Rubber foot 8mm -,MECH-FOOT-RUBBER-8,mechanical,False,False,medium
+SMBJ5.0A,DIO-SMBJ5.0A,diode,False,False,easy
+0r ohm 1% 0805,RES-0805-0R,resistor,False,False,medium

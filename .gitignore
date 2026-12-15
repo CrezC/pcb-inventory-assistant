@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.pytest_cache/
+
+# Generated data: regenerate with `python data/generate_synthetic.py`
+*.db
+data/seed/*.csv
+!data/seed/sample_*.csv
+eval/results/*
+!eval/results/.gitkeep

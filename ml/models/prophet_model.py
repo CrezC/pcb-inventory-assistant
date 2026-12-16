@@ -14,6 +14,8 @@ class ProphetModel:
         self.yearly_order = yearly_order
 
     def fit(self, weekly: pd.DataFrame) -> "ProphetModel":
+        # Prophet logs "Importing plotly failed" on import; we never plot, so hide it.
+        logging.getLogger("prophet.plot").disabled = True
         from prophet import Prophet
 
         # Quiet per-fit INFO lines and the "<730 days of history" warning (we have ~2 years).

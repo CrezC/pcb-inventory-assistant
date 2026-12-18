@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -451,6 +452,81 @@ def results_page():
                                 "cost $": st.column_config.NumberColumn(format="$%.0f")})
 
 
+# --- Part matching -------------------------------------------------------------------
+EXAMPLE_LINES = """100x RC0603FR-0710KL (cut tape)
+250x 104 0603 ceramic
+50x 10K res
+R 4K7 063
+10x BAT54S schottky
+5x LDO 3.3V 800MA SOT-223"""
+
+
+def split_qty(line: str) -> tuple[int, str]:
+    """'100x RC0603...' -> (100, line). Lines without a quantity get 0."""
+    m = re.match(r"\s*(\d+)\s*[xX]\s+", line)
+    return (int(m[1]), line) if m else (0, line)
+
+
+def match_page():
+    st.title("Match messy part names")
+    st.caption("Paste invoice lines, a packing slip or a customer BOM, one part per line. "
+               "Clear lines are matched by rules; Claude looks at the unsure ones. "
+               "Only confident matches are ticked; check the rest before receiving.")
+    text = st.text_area("Lines", EXAMPLE_LINES, height=180)
+    use_llm = st.toggle("Ask Claude about unsure lines", value=True,
+                        help="Needs `ant auth login` or ANTHROPIC_API_KEY where the API runs.")
+    if st.button("Match", type="primary"):
+        lines = [ln for ln in text.splitlines() if ln.strip()]
+        if not lines:
+            st.warning("Paste at least one line.")
+            return
+        with st.spinner("Matching..."):
+            try:
+                st.session_state.match = call("POST", "/match", json={"lines": lines, "use_llm": use_llm})
+            except APIError as e:
+                show_error(e)
+                return
+    res = st.session_state.get("match")
+    if not res:
+        return
+    if res.get("note"):
+        st.info(res["note"])
+    results = res["results"]
+    n_review = sum(r["needs_review"] for r in results)
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Lines", len(results))
+    c2.metric("Matched with confidence", len(results) - n_review)
+    c3.metric("Need a person to check", n_review)
+
+    all_parts = parts_df().part_number.tolist()
+    rows = []
+    for r in results:
+        qty, _ = split_qty(r["text"])
+        rows.append({"receive": not r["needs_review"] and qty > 0, "line": r["text"].strip(),
+                     "part_number": r["part_number"], "qty": qty,
+                     "status": "check" if r["needs_review"] else "ok",
+                     "by": r["source"], "confidence": r["confidence"], "why": r["reason"],
+                     "other candidates": ", ".join(c["part_number"] for c in r["candidates"][:4]
+                                                   if c["part_number"] != r["part_number"])})
+    edited = st.data_editor(
+        pd.DataFrame(rows), hide_index=True, width="stretch", key="match_editor",
+        disabled=["line", "status", "by", "confidence", "why", "other candidates"],
+        column_config={
+            "receive": st.column_config.CheckboxColumn("Receive?", width="small"),
+            "part_number": st.column_config.SelectboxColumn("Part #", options=all_parts, width="medium"),
+            "qty": st.column_config.NumberColumn("Qty", min_value=0, step=1, width="small"),
+        })
+    pick = edited[edited.receive & edited.part_number.notna() & (edited.qty > 0)]
+    st.download_button("Download as CSV", edited.to_csv(index=False), "matched_lines.csv", "text/csv")
+    ref = st.text_input("Reference for the stock movements", "invoice")
+    if st.button(f"Receive {len(pick)} ticked lines into stock", disabled=pick.empty):
+        for row in pick.itertuples():
+            call("POST", f"/parts/{row.part_number}/movements",
+                 json={"reason": "receive", "quantity": int(row.qty), "reference": ref})
+        refresh()
+        st.success(f"Received {int(pick.qty.sum())} pieces across {len(pick)} parts.")
+
+
 # --- Navigation --------------------------------------------------------------------
 pages = st.navigation({
     "Inventory": [st.Page(overview, title="Overview", icon="📊", default=True),
@@ -461,6 +537,7 @@ pages = st.navigation({
     "Planning": [st.Page(forecast_page, title="Forecast", icon="📈", url_path="forecast"),
                  st.Page(reorder_page, title="Reorder", icon="🛒", url_path="reorder"),
                  st.Page(results_page, title="Model results", icon="🧪", url_path="results")],
+    "Purchasing": [st.Page(match_page, title="Match part names", icon="🔎", url_path="match")],
 })
 with st.sidebar:
     st.caption(f"API: {API_URL}")

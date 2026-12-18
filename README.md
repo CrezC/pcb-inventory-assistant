@@ -27,7 +27,7 @@ This project tackles each one with the simplest tool that works: rules where rul
 | Reorder suggestions | Forecast over lead time + safety stock | Turns the forecast into a decision | ✅ |
 | Reorder policy simulation | Replay 26 weeks of demand against each policy | Checks the decision, not just the forecast | ✅ |
 | Dashboard | Streamlit, talking only to the API | One screen per job: stock, builds, forecast, what to order | ✅ |
-| Part matching from messy input | LLM + structured output + human review | Normalizes invoices/BOMs to standard Part # | Phase 3 |
+| Part matching from messy input | Fuzzy retrieval + rules, Claude for unsure lines, human review | Turns invoice and BOM lines into our Part #s, and receives them into stock | ✅ |
 | *(stretch)* Natural-language queries | LLM agent with tool calls | "Can we build 50 RF-AMP-100 next week?" | Phase 4 |
 
 ## 3. Architecture
@@ -127,9 +127,19 @@ Caveats:
 
 | Metric | Value |
 | --- | --- |
-| Top-1 accuracy | TODO |
-| Sent to human review (low confidence) | TODO % |
-| Accuracy on auto-accepted rows | TODO |
+300 messy lines (`eval/matching_testset.csv`), `python -m eval.eval_matching`:
+
+| Metric | Rules only (no LLM) | Rules + Claude |
+| --- | --- | --- |
+| Right part proposed (top-1) | 92.0% | not run yet |
+| Right part among the 8 candidates | 99.0% | (same retrieval) |
+| Sent to human review | 17.3% | not run yet |
+| Accuracy on auto-accepted lines | 100% (248 of 248) | not run yet |
+| Ambiguous lines sent to review | 100% | not run yet |
+
+- **Rules settle 83% of lines on their own**, with no wrong auto-accepts: exact or near-exact MPNs, values in any style (4K7, 104, 0.1uF) plus package, and values that only one stocked part has.
+- **What's left is typos and genuinely ambiguous lines.** Of the 52 lines sent to review, 30 are ambiguous on purpose ("10K res" with three 10K resistors in stock): a person should decide those, and the eval counts that as correct. 20 have typos ("1120" for 120R, "4.7Fu") and 2 are clean lines the rules couldn't separate. Those 22 are what Claude is for.
+- **Caveat:** the rules were tuned while looking at this test set, so 100% on auto-accepted lines is optimistic. Real invoices will have formats the generator doesn't produce.
 
 ## 6. Quick start
 
@@ -173,7 +183,20 @@ python -m streamlit run ui/streamlit_app.py   # http://localhost:8501
 | Reorder | What to order now; change the model, safety factor or ABC; download as CSV |
 | Model results | Backtest scores and the reorder-policy trade-off chart |
 
-Set `API_URL` if the API isn't at `http://localhost:8000`. Phase 3 will add `cp .env.example .env` for the LLM API key.
+| Match part names | Paste invoice or BOM lines, see the matched Part # and what needs checking, fix any by hand, and receive the ticked quantities into stock |
+
+Set `API_URL` if the API isn't at `http://localhost:8000`.
+
+### Claude for part matching (optional)
+
+Part matching works without an LLM: unsure lines simply go to review. To let Claude look at those lines, sign in once with the Anthropic CLI (a Claude Console account, separate from claude.ai), or put a key in `.env` (copy `.env.example`):
+
+```bash
+ant auth login                                 # or set ANTHROPIC_API_KEY
+python -m eval.eval_matching --mode hybrid     # score it; answers are cached
+```
+
+It uses `claude-opus-5-5` at low effort (set `LLM_MODEL` / `LLM_EFFORT` to change), and only for lines the rules can't settle: about 50 calls for the 300-line test set.
 
 ## 7. Project structure
 
@@ -196,7 +219,7 @@ pcb-inventory-assistant/
 │   │   ├── boms.py                # boards + BOMs
 │   │   ├── builds.py              # shortage checks + build orders
 │   │   ├── forecast.py            # forecast + reorder suggestion endpoints
-│   │   └── ingest.py              # (Phase 3) upload messy CSV/PDF → matched parts
+│   │   └── match.py               # messy lines → matched parts (POST /match)
 │   └── services/
 │       ├── shortage.py            # need − available (rules)
 │       ├── stock.py               # the only place on_hand changes
@@ -211,13 +234,14 @@ pcb-inventory-assistant/
 │   ├── backtest.py                # rolling-origin evaluation
 │   ├── error_model.py             # walk-forward forecast errors -> safety stock sigma
 │   └── simulate_reorder.py        # replay demand against reorder policies
-├── llm/                           # (Phase 3)
-│   ├── matcher.py                 # candidate retrieval + LLM pick
-│   ├── schemas.py                 # Pydantic structured output
-│   └── prompts/
+├── llm/
+│   ├── retrieval.py               # parse values/packages, fuzzy-score every part, rule decision
+│   ├── matcher.py                 # rules first, Claude for unsure lines, final accept/review
+│   ├── schemas.py                 # Pydantic structured output (part #, confidence, reason)
+│   └── prompts/match_system.md
 ├── eval/
 │   ├── matching_testset.csv       # generated
-│   ├── eval_matching.py           # (Phase 3)
+│   ├── eval_matching.py           # scores matching: rules only, or rules + Claude
 │   └── results/                   # forecast_backtest.{csv,json}, reorder_simulation.json
 ├── ui/
 │   └── streamlit_app.py           # dashboard (8 pages); all data comes from the API
@@ -249,7 +273,10 @@ pcb-inventory-assistant/
 - **Why safety stock from the model's own errors:** a forecast that's 25% more accurate should need less buffer. Errors are measured walk-forward, and the simulator only uses errors whose actuals were known on the review day, so there's no look-ahead.
 - **Why ABC service levels:** one service level for every part spends stock in the wrong place. Cheap parts get 99.9% and big lots because a missing resistor stops a build as surely as a missing MCU, and holding resistors costs almost nothing.
 - **Why simulate the policy:** better forecast accuracy didn't turn into fewer stockouts per dollar until safety stock was sized and allocated properly. The simulation is what showed where the stockouts were (see Results).
-- **Why retrieve candidates before the LLM:** limits the LLM to real Part #s and cuts hallucinations and cost.
+- **Why retrieve candidates before the LLM:** limits the LLM to real Part #s and cuts hallucinations and cost. A pick that isn't one of the candidates is thrown away.
+- **Why rules first, LLM second:** most lines are easy (an exact MPN, or a value plus a package), and rules settle them instantly, for free and with no wrong answers on the test set. Claude only sees the lines rules can't settle.
+- **Why only "high" confidence is accepted:** Claude rates its own confidence as high, medium or low, and only high is taken without a person checking. Medium usually means a typo that probably points at one part, and probably isn't good enough for stock counts.
+- **Why the dashboard ticks boxes instead of receiving automatically:** matching never writes to the database. A person sees every line, fixes the ones marked "check", then receives.
 - **Why human review for low confidence:** a wrong match corrupts stock counts silently. The test set flags genuinely ambiguous rows so "sent to review" can be scored as correct behaviour, not a miss.
 
 ## 9. Limitations
@@ -261,6 +288,7 @@ pcb-inventory-assistant/
 - Model-error safety stock needs about 30 weeks of history per model. With less, parts fall back to naive-error safety stock (`sigma_source` in the report says which).
 - ABC classes use unit cost × last year's usage, so a new part with no history is classed C.
 - No minimum order quantities, price breaks or pack sizes.
+- Part matching reads one line of text at a time; it doesn't read PDFs or images of invoices yet.
 - The simulation treats parts independently: a part shortage doesn't block the rest of a build's consumption.
 
 ## 10. Roadmap
@@ -268,6 +296,6 @@ pcb-inventory-assistant/
 - [x] Phase 1: core inventory, BOMs, shortage check, synthetic data
 - [x] Phase 2: forecasting + backtest + reorder suggestions
 - [x] Streamlit dashboard
-- [ ] Phase 3: LLM part matching + evaluation set
+- [x] Phase 3: part matching + evaluation set (the Claude half isn't scored yet: needs credentials)
 - [ ] Phase 4 (stretch): natural-language agent over the API
 - [ ] Deploy demo (Render / Hugging Face Spaces)

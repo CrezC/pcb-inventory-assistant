@@ -16,8 +16,8 @@ xgboost>=2.0
 scikit-learn>=1.4   # needed by xgboost's XGBRegressor
 
 # Phase 3: LLM part matching
-# anthropic>=0.40
-# python-dotenv>=1.0
+anthropic>=2,<3
+rapidfuzz>=3.0
 
 # Dashboard
 streamlit>=1.50

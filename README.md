@@ -26,6 +26,7 @@ This project tackles each one with the simplest tool that works: rules where rul
 | Demand forecasting | Baseline vs Prophet vs XGBoost, rolling-origin backtest | Pick the model that beats the baseline | ✅ |
 | Reorder suggestions | Forecast over lead time + safety stock | Turns the forecast into a decision | ✅ |
 | Reorder policy simulation | Replay 26 weeks of demand against each policy | Checks the decision, not just the forecast | ✅ |
+| Dashboard | Streamlit, talking only to the API | One screen per job: stock, builds, forecast, what to order | ✅ |
 | Part matching from messy input | LLM + structured output + human review | Normalizes invoices/BOMs to standard Part # | Phase 3 |
 | *(stretch)* Natural-language queries | LLM agent with tool calls | "Can we build 50 RF-AMP-100 next week?" | Phase 4 |
 
@@ -155,7 +156,24 @@ curl "localhost:8000/forecast/boards/1?weeks=8"   # RF-AMP-100 forecast
 
 On Windows, if `pytest` or `uvicorn` is "not recognized", either activate the venv or run them as `python -m pytest` and `python -m uvicorn ...`.
 
-Later phases add `cp .env.example .env` (LLM API key) and `streamlit run ui/streamlit_app.py`.
+Then open the dashboard, in a second terminal while the API is running:
+
+```bash
+python -m streamlit run ui/streamlit_app.py   # http://localhost:8501
+```
+
+| Page | What you can do |
+| --- | --- |
+| Overview | Stock value, how many of each board you can build now and which part limits it, the top items to order |
+| Parts & stock | Search and filter parts; receive, consume or adjust stock; edit location, cost and lead time; see movement history |
+| Boards & BOMs | Each board's parts list, component count and parts cost per board |
+| Build check | Can we build N? Short parts highlighted, with the earliest date a full kit could arrive. A second tab checks several builds together |
+| Build orders | Plan builds, complete them (consumes stock, refused if anything is short) or cancel them |
+| Forecast | Actual vs forecast weekly builds per board, for any model and horizon |
+| Reorder | What to order now; change the model, safety factor or ABC; download as CSV |
+| Model results | Backtest scores and the reorder-policy trade-off chart |
+
+Set `API_URL` if the API isn't at `http://localhost:8000`. Phase 3 will add `cp .env.example .env` for the LLM API key.
 
 ## 7. Project structure
 
@@ -202,7 +220,8 @@ pcb-inventory-assistant/
 │   ├── eval_matching.py           # (Phase 3)
 │   └── results/                   # forecast_backtest.{csv,json}, reorder_simulation.json
 ├── ui/
-│   └── streamlit_app.py
+│   └── streamlit_app.py           # dashboard (8 pages); all data comes from the API
+├── .streamlit/config.toml         # theme; usage statistics off
 ├── tests/
 │   ├── test_shortage.py           # pure arithmetic
 │   ├── test_api.py                # endpoints against a temp DB
@@ -217,6 +236,7 @@ pcb-inventory-assistant/
 
 ## 8. Design decisions
 
+- **Why the dashboard only talks to the API:** one source of truth. The dashboard can't compute a different shortage or reorder number than the API does, and anything it can do, a script can do through the API too.
 - **Why rules for shortages, not ML:** it's exact arithmetic, and a model would only add error.
 - **Why a stock movement log instead of editing `on_hand`:** every change has a reason and a reference (`order:12`, `initial-count`), so a wrong count can be traced. Stock can never go negative; a build that would make it negative is refused.
 - **Why check plans, not just single builds:** two builds that each pass on their own can fail together. `/builds/check-plan` sums requirements first; `include_open_orders` reserves stock for planned orders.
@@ -247,6 +267,7 @@ pcb-inventory-assistant/
 
 - [x] Phase 1: core inventory, BOMs, shortage check, synthetic data
 - [x] Phase 2: forecasting + backtest + reorder suggestions
+- [x] Streamlit dashboard
 - [ ] Phase 3: LLM part matching + evaluation set
 - [ ] Phase 4 (stretch): natural-language agent over the API
 - [ ] Deploy demo (Render / Hugging Face Spaces)

@@ -19,5 +19,5 @@ scikit-learn>=1.4   # needed by xgboost's XGBRegressor
 # anthropic>=0.40
 # python-dotenv>=1.0
 
-# UI
-# streamlit>=1.35
+# Dashboard
+streamlit>=1.50

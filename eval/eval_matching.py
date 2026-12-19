@@ -90,10 +90,13 @@ def run(mode: str, model: str, workers: int, limit: int | None) -> dict:
     df["proposed"] = [r.part_number for r in results]
     df["review"] = [r.needs_review for r in results]
     df["source"] = [r.source for r in results]
+    df["confidence"] = [r.confidence for r in results]
     df["correct"] = df.proposed == df.true_part_number
     df["in_candidates"] = [t in {c.part_number for c in cands}
                            for t, cands in zip(df.true_part_number, searched)]
     auto = df[~df.review]
+    # Review lines that do have one right answer: how often is the suggestion shown right?
+    fixable = df[df.review & ~df.ambiguous]
     # Ambiguous lines are handled right only if a person gets to decide.
     df["handled_ok"] = (df.review & (df.ambiguous | df.correct)) | (~df.review & df.correct)
 
@@ -110,6 +113,8 @@ def run(mode: str, model: str, workers: int, limit: int | None) -> dict:
         "auto_accepted_accuracy": pct(auto.correct.mean()) if len(auto) else None,
         "wrong_auto_accepts": int((~auto.correct).sum()),
         "ambiguous_sent_to_review": pct(df[df.ambiguous].review.mean()),
+        "review_lines_not_ambiguous": int(len(fixable)),
+        "their_suggestion_right": pct(fixable.correct.mean()) if len(fixable) else None,
         "handled_ok": pct(df.handled_ok.mean()),
         "by_difficulty": {d: {"rows": int(len(g)), "top1": pct(g.correct.mean()),
                               "review": pct(g.review.mean())}

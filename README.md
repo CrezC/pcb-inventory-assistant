@@ -125,21 +125,22 @@ Caveats:
 
 ### Part matching
 
-| Metric | Value |
-| --- | --- |
-300 messy lines (`eval/matching_testset.csv`), `python -m eval.eval_matching`:
+300 messy lines (`eval/matching_testset.csv`), `python -m eval.eval_matching --mode rules|hybrid`:
 
-| Metric | Rules only (no LLM) | Rules + Claude |
+| Metric | Rules only (no LLM) | Rules + Claude (`claude-opus-5-5`, low effort) |
 | --- | --- | --- |
-| Right part proposed (top-1) | 92.0% | not run yet |
+| Right part proposed (top-1) | 92.0% | 93.0% |
 | Right part among the 8 candidates | 99.0% | (same retrieval) |
-| Sent to human review | 17.3% | not run yet |
-| Accuracy on auto-accepted lines | 100% (248 of 248) | not run yet |
-| Ambiguous lines sent to review | 100% | not run yet |
+| Accepted without a person | 248 (82.7%) | 249 (83.0%) |
+| Accuracy on accepted lines | 100% | 100% |
+| Ambiguous lines sent to review | 100% (30 of 30) | 100% (30 of 30) |
+| Review lines with one right answer: suggestion shown is right | 64% (14 of 22) | 76% (16 of 21), plus 1 accepted |
+| Claude calls | 0 | 52 (one per review line, cached) |
 
 - **Rules settle 83% of lines on their own**, with no wrong auto-accepts: exact or near-exact MPNs, values in any style (4K7, 104, 0.1uF) plus package, and values that only one stocked part has.
-- **What's left is typos and genuinely ambiguous lines.** Of the 52 lines sent to review, 30 are ambiguous on purpose ("10K res" with three 10K resistors in stock): a person should decide those, and the eval counts that as correct. 20 have typos ("1120" for 120R, "4.7Fu") and 2 are clean lines the rules couldn't separate. Those 22 are what Claude is for.
-- **Caveat:** the rules were tuned while looking at this test set, so 100% on auto-accepted lines is optimistic. Real invoices will have formats the generator doesn't produce.
+- **What's left is typos and genuinely ambiguous lines.** Of the 52 lines sent to review, 30 are ambiguous on purpose ("10K res" with three 10K resistors in stock): a person should decide those, and the eval counts that as correct. 20 have typos ("1120" for 120R, "4.7Fu") and 2 are clean lines the rules couldn't separate.
+- **What Claude adds.** On the 30 ambiguous lines it said "can't tell" every time, often naming what's missing ("no package; it exists in 0603 and 0805"). On the 22 others it picked 17 parts, all correct (1 high confidence, 16 medium), and declined 5 that really are unclear ("4.7 0805" with no unit). Medium picks are shown pre-filled with status "confirm", so the reviewer ticks a box instead of searching. The rules' top guess was already right on 14 of those 22 lines, so the gain is 3 more right suggestions, plus a reason on every line.
+- **Caveat:** the rules were tuned while looking at this test set, so 100% on accepted lines is optimistic. Real invoices will have formats the generator doesn't produce. Claude's 17 of 17 is a small sample too, which is why medium still goes past a person.
 
 ## 6. Quick start
 
@@ -183,7 +184,7 @@ python -m streamlit run ui/streamlit_app.py   # http://localhost:8501
 | Reorder | What to order now; change the model, safety factor or ABC; download as CSV |
 | Model results | Backtest scores and the reorder-policy trade-off chart |
 
-| Match part names | Paste invoice or BOM lines, see the matched Part # and what needs checking, fix any by hand, and receive the ticked quantities into stock |
+| Match part names | Paste invoice or BOM lines, see the matched Part # with status ok / confirm (Claude's likely pick) / check, fix any by hand, and receive the ticked quantities into stock |
 
 Set `API_URL` if the API isn't at `http://localhost:8000`.
 
@@ -275,7 +276,7 @@ pcb-inventory-assistant/
 - **Why simulate the policy:** better forecast accuracy didn't turn into fewer stockouts per dollar until safety stock was sized and allocated properly. The simulation is what showed where the stockouts were (see Results).
 - **Why retrieve candidates before the LLM:** limits the LLM to real Part #s and cuts hallucinations and cost. A pick that isn't one of the candidates is thrown away.
 - **Why rules first, LLM second:** most lines are easy (an exact MPN, or a value plus a package), and rules settle them instantly, for free and with no wrong answers on the test set. Claude only sees the lines rules can't settle.
-- **Why only "high" confidence is accepted:** Claude rates its own confidence as high, medium or low, and only high is taken without a person checking. Medium usually means a typo that probably points at one part, and probably isn't good enough for stock counts.
+- **Why only "high" confidence is accepted:** Claude rates its own confidence as high, medium or low, and only high is taken without a person checking. Medium usually means a typo that points at one part: it's shown pre-filled as "confirm" so the reviewer only ticks it. Low keeps the rules' best guess as the suggestion, with Claude's reason for doubting it.
 - **Why the dashboard ticks boxes instead of receiving automatically:** matching never writes to the database. A person sees every line, fixes the ones marked "check", then receives.
 - **Why human review for low confidence:** a wrong match corrupts stock counts silently. The test set flags genuinely ambiguous rows so "sent to review" can be scored as correct behaviour, not a miss.
 
@@ -296,6 +297,6 @@ pcb-inventory-assistant/
 - [x] Phase 1: core inventory, BOMs, shortage check, synthetic data
 - [x] Phase 2: forecasting + backtest + reorder suggestions
 - [x] Streamlit dashboard
-- [x] Phase 3: part matching + evaluation set (the Claude half isn't scored yet: needs credentials)
+- [x] Phase 3: part matching + evaluation set (rules and Claude both scored)
 - [ ] Phase 4 (stretch): natural-language agent over the API
 - [ ] Deploy demo (Render / Hugging Face Spaces)

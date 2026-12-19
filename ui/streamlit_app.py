@@ -492,19 +492,27 @@ def match_page():
     if res.get("note"):
         st.info(res["note"])
     results = res["results"]
-    n_review = sum(r["needs_review"] for r in results)
-    c1, c2, c3 = st.columns(3)
+    def status(r):
+        if not r["needs_review"]:
+            return "ok"
+        return "confirm" if r["source"] == "llm" and r["confidence"] == "medium" else "check"
+
+    statuses = [status(r) for r in results]
+    c1, c2, c3, c4 = st.columns(4)
     c1.metric("Lines", len(results))
-    c2.metric("Matched with confidence", len(results) - n_review)
-    c3.metric("Need a person to check", n_review)
+    c2.metric("Matched with confidence", statuses.count("ok"))
+    c3.metric("Claude's guess, confirm it", statuses.count("confirm"))
+    c4.metric("Need a person to choose", statuses.count("check"))
+    st.caption("ok: ticked for you. confirm: Claude's likely pick (usually a typo); tick it if it's right. "
+               "check: several parts fit; pick the right one.")
 
     all_parts = parts_df().part_number.tolist()
     rows = []
-    for r in results:
+    for r, stat in zip(results, statuses):
         qty, _ = split_qty(r["text"])
         rows.append({"receive": not r["needs_review"] and qty > 0, "line": r["text"].strip(),
                      "part_number": r["part_number"], "qty": qty,
-                     "status": "check" if r["needs_review"] else "ok",
+                     "status": stat,
                      "by": r["source"], "confidence": r["confidence"], "why": r["reason"],
                      "other candidates": ", ".join(c["part_number"] for c in r["candidates"][:4]
                                                    if c["part_number"] != r["part_number"])})

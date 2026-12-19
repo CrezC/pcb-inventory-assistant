@@ -61,15 +61,23 @@ def test_missing_package_goes_to_review():
     assert {c.part_number for c in cands[:3]} == {"RES-0402-10K", "RES-0603-10K", "RES-0805-10K"}
 
 
-def test_only_high_confidence_llm_picks_are_accepted():
+def test_llm_confidence_decides_accept_suggest_or_fallback():
     _, cands = Retriever(CATALOG).search("10K res")
-    high = MatchDecision(part_number="RES-0603-10K", confidence="high", reason="r")
-    medium = MatchDecision(part_number="RES-0603-10K", confidence="medium", reason="r")
-    invented = MatchDecision(part_number="RES-9999-10K", confidence="high", reason="r")
-    assert not matcher.decide("10K res", cands, high).needs_review
-    assert matcher.decide("10K res", cands, medium).needs_review
-    r = matcher.decide("10K res", cands, invented)
-    assert r.needs_review and r.part_number is None
+    top = cands[0].part_number
+    other = next(c.part_number for c in cands if c.part_number != top)
+
+    def dec(pn, conf):
+        return matcher.decide("10K res", cands, MatchDecision(part_number=pn, confidence=conf, reason="r"))
+
+    high = dec(other, "high")                     # accepted outright
+    assert high.part_number == other and not high.needs_review and high.source == "llm"
+    medium = dec(other, "medium")                 # Claude's pick, but a person confirms
+    assert medium.part_number == other and medium.needs_review and medium.source == "llm"
+    low = dec(None, "low")                        # rules' guess kept as the suggestion
+    assert low.part_number == top and low.needs_review and low.source == "rules"
+    invented = dec("RES-9999-10K", "high")        # not a candidate: never accepted
+    assert invented.part_number == top and invented.needs_review
+    assert "not a candidate" in invented.reason
 
 
 def test_api_match_rules_and_llm(seeded, monkeypatch):

@@ -4,7 +4,8 @@
                                   ->  unsure? Claude picks among the top candidates
                                       (structured output, llm/schemas.py)
                                   ->  only a "high" confidence pick is accepted;
-                                      everything else goes to human review
+                                      a "medium" pick is pre-filled for a person to confirm;
+                                      otherwise the rules' best guess goes to review
 
 Claude can only choose a part number from the candidate list, so it can't invent one.
 """
@@ -104,13 +105,25 @@ def ask_claude(text: str, cands: list[Candidate], model: str = MODEL) -> MatchDe
 
 
 def decide(text: str, cands: list[Candidate], decision: MatchDecision) -> MatchResult:
+    """Turn Claude's answer into a result.
+
+    high   -> accepted, no review.
+    medium -> Claude's pick is the suggestion, but a person confirms it.
+    low / no pick / a pick that isn't a candidate -> the rules' top candidate stays
+              as the suggestion, with Claude's reason, and a person decides.
+    """
     allowed = {c.part_number for c in cands}
+    top5 = [c.as_dict() for c in cands[:5]]
     pn = decision.part_number if decision.part_number in allowed else None
-    accepted = pn is not None and decision.confidence == "high"
-    reason = decision.reason if pn or decision.part_number is None else \
-        f"Model answered {decision.part_number!r}, which is not a candidate."
-    return MatchResult(text, pn, not accepted, "llm", decision.confidence, reason,
-                       [c.as_dict() for c in cands[:5]])
+    if pn and decision.confidence in ("high", "medium"):
+        return MatchResult(text, pn, decision.confidence != "high", "llm",
+                           decision.confidence, decision.reason, top5)
+    fallback = cands[0].part_number if cands else None
+    if decision.part_number and pn is None:
+        why = f"Claude answered {decision.part_number!r}, which is not a candidate."
+    else:
+        why = f"Claude: {decision.reason}"
+    return MatchResult(text, fallback, True, "rules", "low", why + " Best rules guess shown.", top5)
 
 
 def match_line(text: str, retriever: Retriever, use_llm: bool = True,

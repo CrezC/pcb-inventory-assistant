@@ -1,0 +1,10 @@
+# Managed Agents environment for the PCB Inventory Assistant (synced with `ant apply`).
+# The agent has only custom tools, which run in our own API, so the container
+# needs no network access at all.
+name: pcb-inventory-env
+config:
+  type: cloud
+  networking:
+    type: limited
+    allow_package_managers: false
+    allow_mcp_servers: false

@@ -16,8 +16,11 @@ xgboost>=2.0
 scikit-learn>=1.4   # needed by xgboost's XGBRegressor
 
 # Phase 3: LLM part matching
-anthropic>=2,<3
+anthropic>=2.19,<3
 rapidfuzz>=3.0
+
+# Phase 4: assistant (Managed Agents); anthropic above must be >=2.19 for custom-tool permissions
+pyyaml>=6.0
 
 # Dashboard
 streamlit>=1.50

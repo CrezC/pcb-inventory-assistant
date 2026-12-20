@@ -536,7 +536,81 @@ def match_page():
 
 
 # --- Navigation --------------------------------------------------------------------
+# --- Assistant -----------------------------------------------------------------------
+EXAMPLE_QUESTIONS = [
+    "Can we build 50 RF-AMP-100 next week?",
+    "What should I order this week, and how much will it cost?",
+    "Which boards use the 10K 0603 resistor, and how many do we have?",
+    "If we build 30 LED-DRV-400 and 40 MCU-CTRL-200, what's short?",
+]
+
+
+def show_turn(turn: dict):
+    st.markdown(turn["reply"] or "_(no answer)_")
+    if turn.get("error"):
+        st.warning(turn["error"])
+    calls = turn.get("tool_calls") or []
+    if calls:
+        with st.expander(f"How it answered: {len(calls)} tool call{'s' if len(calls) != 1 else ''}"):
+            for c in calls:
+                args = ", ".join(f"{k}={v!r}" for k, v in c["input"].items())
+                status = "error" if c["is_error"] else ("ran" if c["ran"] else f"not run ({c['permission']})")
+                st.markdown(f"`{c['name']}({args})` · {status}")
+    bits = []
+    if turn.get("session_cost_usd") is not None:
+        bits.append(f"chat cost so far ${turn['session_cost_usd']:.2f} (list price)")
+    if turn.get("trace_url"):
+        bits.append(f"[trace in the Console]({turn['trace_url']})")
+    if bits:
+        st.caption(" · ".join(bits))
+
+
+def assistant_page():
+    st.title("Ask the assistant")
+    st.caption("Ask about stock, BOMs, builds, forecasts and reorders in plain language. Claude "
+               "answers by calling read-only tools on this database, so it can't change anything.")
+    chat = st.session_state.setdefault("chat", {"session_id": None, "messages": []})
+    if st.button("New chat", disabled=not chat["messages"]):
+        st.session_state.chat = {"session_id": None, "messages": []}
+        st.rerun()
+
+    for m in chat["messages"]:
+        with st.chat_message(m["role"]):
+            if m["role"] == "assistant":
+                show_turn(m["turn"])
+            else:
+                st.markdown(m["text"])
+
+    question = st.chat_input("e.g. Can we build 50 RF-AMP-100 next week?")
+    if not chat["messages"]:
+        cols = st.columns(2)
+        for i, q in enumerate(EXAMPLE_QUESTIONS):
+            if cols[i % 2].button(q, key=f"ex{i}", width="stretch"):
+                question = q
+    if not question:
+        return
+    chat["messages"].append({"role": "user", "text": question})
+    with st.chat_message("user"):
+        st.markdown(question)
+    with st.chat_message("assistant"):
+        try:
+            with st.spinner("Looking it up..."):
+                turn = call("POST", "/agent/chat",
+                            json={"message": question, "session_id": chat["session_id"]})
+        except APIError as e:
+            chat["messages"].pop()
+            if e.status == 503:
+                st.info(str(e.detail))
+            else:
+                show_error(e)
+            return
+        chat["session_id"] = turn["session_id"]
+        chat["messages"].append({"role": "assistant", "turn": turn})
+        show_turn(turn)
+
+
 pages = st.navigation({
+    "Assistant": [st.Page(assistant_page, title="Ask the assistant", icon="💬", url_path="ask")],
     "Inventory": [st.Page(overview, title="Overview", icon="📊", default=True),
                   st.Page(inventory, title="Parts & stock", icon="📦", url_path="parts"),
                   st.Page(boms_page, title="Boards & BOMs", icon="🧩", url_path="boms")],

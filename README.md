@@ -28,7 +28,7 @@ This project tackles each one with the simplest tool that works: rules where rul
 | Reorder policy simulation | Replay 26 weeks of demand against each policy | Checks the decision, not just the forecast | ✅ |
 | Dashboard | Streamlit, talking only to the API | One screen per job: stock, builds, forecast, what to order | ✅ |
 | Part matching from messy input | Fuzzy retrieval + rules, Claude for unsure lines, human review | Turns invoice and BOM lines into our Part #s, and receives them into stock | ✅ |
-| *(stretch)* Natural-language queries | LLM agent with tool calls | "Can we build 50 RF-AMP-100 next week?" | Phase 4 |
+| Plain-language questions | Claude Managed Agents with 9 read-only tools over the same services | "Can we build 50 RF-AMP-100 next week?" answered from live stock, BOMs and forecasts | ✅ |
 
 ## 3. Architecture
 
@@ -39,8 +39,11 @@ Streamlit UI ──► FastAPI ──► SQLite
                    │
                    ├── services/   shortage + stock (+ reorder) logic (rules)
                    ├── ml/         forecasting models + backtests
-                   └── llm/        part matching (structured output)
+                   ├── llm/        part matching (structured output)
+                   └── agent/      assistant: Managed Agents session ◄─► our read-only tools
 ```
+
+The assistant's loop runs on Anthropic's side (a Managed Agents session). When Claude calls a tool, the event comes back to the API, which runs it against SQLite and sends the result back. The tools only read, so nothing the assistant says can change stock.
 
 ### API
 
@@ -59,6 +62,8 @@ Streamlit UI ──► FastAPI ──► SQLite
 | GET | `/forecast/models` | Available models, the default, and the latest backtest summary |
 | GET | `/forecast/boards/{id}?weeks=8&model=` | Weekly build forecast for a board, with recent actuals |
 | GET | `/forecast/reorder?model=&z=1.65&sigma=model&abc=true&only_reorder=true` | What to order now, most urgent first |
+| POST | `/match` | Messy invoice / BOM lines → matched Part #s |
+| POST | `/agent/chat` | Ask the assistant (`message`, optional `session_id` to continue a chat); returns the reply, tools used, cost and a Console trace link |
 
 `model` defaults to the backtest winner (from `eval/results/forecast_backtest.json`), or the naive baseline if no backtest has been run. Fits are cached until new build history arrives. With `sigma=model` (the default), the first reorder call per model also backtests that model to measure its error: about 20 s for XGBoost and 1 min for Prophet, then cached.
 
@@ -142,6 +147,19 @@ Caveats:
 - **What Claude adds.** On the 30 ambiguous lines it said "can't tell" every time, often naming what's missing ("no package; it exists in 0603 and 0805"). On the 22 others it picked 17 parts, all correct (1 high confidence, 16 medium), and declined 5 that really are unclear ("4.7 0805" with no unit). Medium picks are shown pre-filled with status "confirm", so the reviewer ticks a box instead of searching. The rules' top guess was already right on 14 of those 22 lines, so the gain is 3 more right suggestions, plus a reason on every line.
 - **Caveat:** the rules were tuned while looking at this test set, so 100% on accepted lines is optimistic. Real invoices will have formats the generator doesn't produce. Claude's 17 of 17 is a small sample too, which is why medium still goes past a person.
 
+### Plain-language assistant
+
+10 questions (`python -m eval.eval_agent`), graded by code, not by another model. The expected numbers are computed from the database at run time, and each question checks that the right tool ran with the right arguments and that every expected fact appears in the reply.
+
+| Metric | Result |
+| --- | --- |
+| Questions passed | **10 / 10** |
+| Right tool chosen | 10 / 10 |
+| Tool calls per question | 1.3 |
+| Cost, all 10 (`claude-opus-5-5`, medium effort) | $0.17 |
+
+The questions cover a build check ("Can we build 50 RF-AMP-100 next week?" → 25 of 50, three short parts, longest lead 23 days), a stock lookup from a vague name, the reorder list and its total, a two-board plan, out-of-stock parts, planned orders, a 4-week forecast, where-used, a request to book stock in (it declines and points to the dashboard), and a board that doesn't exist (it lists the real ones). Caveat: 10 questions written alongside the prompt is a smoke test, not a benchmark.
+
 ## 6. Quick start
 
 ```bash
@@ -184,6 +202,7 @@ python -m streamlit run ui/streamlit_app.py   # http://localhost:8501
 | Reorder | What to order now; change the model, safety factor or ABC; download as CSV |
 | Model results | Backtest scores and the reorder-policy trade-off chart |
 
+| Ask the assistant | Chat in plain language; each answer shows the tools it used, the chat's cost and a trace link |
 | Match part names | Paste invoice or BOM lines, see the matched Part # with status ok / confirm (Claude's likely pick) / check, fix any by hand, and receive the ticked quantities into stock |
 
 Set `API_URL` if the API isn't at `http://localhost:8000`.
@@ -198,6 +217,18 @@ python -m eval.eval_matching --mode hybrid     # score it; answers are cached
 ```
 
 It uses `claude-opus-5-5` at low effort (set `LLM_MODEL` / `LLM_EFFORT` to change), and only for lines the rules can't settle: about 50 calls for the 300-line test set.
+
+### Plain-language assistant (optional)
+
+The assistant runs on Claude Managed Agents (beta). Create the agent and its environment once, from the files in `agents/` and `environments/`:
+
+```bash
+ant auth login                                                  # or set ANTHROPIC_API_KEY
+ant apply agents/pcb-inventory.md environments/pcb-inventory.yaml   # writes claude-lock.json
+python -m eval.eval_agent                                       # 10 questions, a few dollars
+```
+
+The API reads the IDs from `claude-lock.json` (or `PCB_AGENT_ID` / `PCB_ENVIRONMENT_ID`). After changing a tool or `agent/prompt.md`, run `python -m agent.render` and `ant apply` again; a test fails if the agent file is out of date. Each chat is capped at $1 list price (`AGENT_BUDGET_CENTS`). Managed Agents bills session runtime on top of tokens and keeps chats in your Console until you delete them.
 
 ## 7. Project structure
 
@@ -240,12 +271,21 @@ pcb-inventory-assistant/
 │   ├── matcher.py                 # rules first, Claude for unsure lines, final accept/review
 │   ├── schemas.py                 # Pydantic structured output (part #, confidence, reason)
 │   └── prompts/match_system.md
+├── agent/
+│   ├── tools.py                   # 9 read-only tools wrapping the services
+│   ├── prompt.md                  # system prompt
+│   ├── render.py                  # writes agents/pcb-inventory.md from tools + prompt
+│   └── runner.py                  # one chat turn: session events, run each tool call once
+├── agents/pcb-inventory.md        # agent definition (generated), applied with `ant apply`
+├── environments/pcb-inventory.yaml
+├── claude-lock.json               # Console IDs written by `ant apply`
 ├── eval/
 │   ├── matching_testset.csv       # generated
 │   ├── eval_matching.py           # scores matching: rules only, or rules + Claude
+│   ├── eval_agent.py              # 10 assistant questions graded against the DB
 │   └── results/                   # forecast_backtest.{csv,json}, reorder_simulation.json
 ├── ui/
-│   └── streamlit_app.py           # dashboard (8 pages); all data comes from the API
+│   └── streamlit_app.py           # dashboard (10 pages); all data comes from the API
 ├── .streamlit/config.toml         # theme; usage statistics off
 ├── tests/
 │   ├── test_shortage.py           # pure arithmetic
@@ -253,6 +293,8 @@ pcb-inventory-assistant/
 │   ├── test_forecasting.py        # features, models, no-leakage backtest
 │   ├── test_reorder.py            # reorder arithmetic
 │   ├── test_error_model.py        # model-error sigma (no look-ahead), ABC classes
+│   ├── test_matching.py           # parsing, retrieval, accept / review policy
+│   ├── test_agent.py              # tools, session event loop with a fake client
 │   └── test_generator.py          # synthetic data sanity checks
 └── docs/
     ├── architecture.png
@@ -277,6 +319,9 @@ pcb-inventory-assistant/
 - **Why retrieve candidates before the LLM:** limits the LLM to real Part #s and cuts hallucinations and cost. A pick that isn't one of the candidates is thrown away.
 - **Why rules first, LLM second:** most lines are easy (an exact MPN, or a value plus a package), and rules settle them instantly, for free and with no wrong answers on the test set. Claude only sees the lines rules can't settle.
 - **Why only "high" confidence is accepted:** Claude rates its own confidence as high, medium or low, and only high is taken without a person checking. Medium usually means a typo that points at one part: it's shown pre-filled as "confirm" so the reviewer only ticks it. Low keeps the rules' best guess as the suggestion, with Claude's reason for doubting it.
+- **Why the assistant only has read-only tools:** a sentence like "we got 500 of those resistors" is easy to misread. Changing stock stays on the dashboard, where a person sees exactly what will be booked. The assistant says so when asked.
+- **Why the assistant calls the same services as the API:** its numbers can't drift from the dashboard's. It reports what the tools return instead of doing its own arithmetic, and the eval checks its numbers against the database.
+- **Why Managed Agents:** Anthropic runs the agent loop and keeps the conversation, so the API only has to run tool calls. The agent is a versioned file in the repo, applied with `ant apply`. The tools run in our process, so the database never leaves the machine except as tool results. Each tool call runs exactly once even if the event stream drops (events are replayed and de-duplicated by ID), and each chat has a spending cap.
 - **Why the dashboard ticks boxes instead of receiving automatically:** matching never writes to the database. A person sees every line, fixes the ones marked "check", then receives.
 - **Why human review for low confidence:** a wrong match corrupts stock counts silently. The test set flags genuinely ambiguous rows so "sent to review" can be scored as correct behaviour, not a miss.
 
@@ -289,6 +334,7 @@ pcb-inventory-assistant/
 - Model-error safety stock needs about 30 weeks of history per model. With less, parts fall back to naive-error safety stock (`sigma_source` in the report says which).
 - ABC classes use unit cost × last year's usage, so a new part with no history is classed C.
 - No minimum order quantities, price breaks or pack sizes.
+- The assistant can't change anything (by design), and needs a Claude Console account; each chat is a new Managed Agents session.
 - Part matching reads one line of text at a time; it doesn't read PDFs or images of invoices yet.
 - The simulation treats parts independently: a part shortage doesn't block the rest of a build's consumption.
 
@@ -298,5 +344,5 @@ pcb-inventory-assistant/
 - [x] Phase 2: forecasting + backtest + reorder suggestions
 - [x] Streamlit dashboard
 - [x] Phase 3: part matching + evaluation set (rules and Claude both scored)
-- [ ] Phase 4 (stretch): natural-language agent over the API
+- [x] Phase 4: plain-language assistant (Managed Agents, read-only tools, 10-question eval)
 - [ ] Deploy demo (Render / Hugging Face Spaces)

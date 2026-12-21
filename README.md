@@ -207,6 +207,17 @@ python -m streamlit run ui/streamlit_app.py   # http://localhost:8501
 
 Set `API_URL` if the API isn't at `http://localhost:8000`.
 
+### Claude features use your own Anthropic account
+
+Everything above runs with no Anthropic account and no API key. Two features use Claude, and both are optional:
+
+| Without an account | With your own account |
+| --- | --- |
+| Part matching uses the rules alone; unsure lines go to review | Claude also looks at the unsure lines |
+| The "Ask the assistant" page says it isn't set up | The assistant answers, in your own Console |
+
+The repo holds no credentials and no agent IDs. Calls are billed to whoever runs the code, under their own sign-in. If you deploy a public demo, don't give it a key unless you're happy to pay for strangers' questions.
+
 ### Claude for part matching (optional)
 
 Part matching works without an LLM: unsure lines simply go to review. To let Claude look at those lines, sign in once with the Anthropic CLI (a Claude Console account, separate from claude.ai), or put a key in `.env` (copy `.env.example`):
@@ -225,10 +236,10 @@ The assistant runs on Claude Managed Agents (beta). Create the agent and its env
 ```bash
 ant auth login                                                  # or set ANTHROPIC_API_KEY
 ant apply agents/pcb-inventory.md environments/pcb-inventory.yaml   # writes claude-lock.json
-python -m eval.eval_agent                                       # 10 questions, a few dollars
+python -m eval.eval_agent                                       # 10 questions, about $0.20
 ```
 
-The API reads the IDs from `claude-lock.json` (or `PCB_AGENT_ID` / `PCB_ENVIRONMENT_ID`). After changing a tool or `agent/prompt.md`, run `python -m agent.render` and `ant apply` again; a test fails if the agent file is out of date. Each chat is capped at $1 list price (`AGENT_BUDGET_CENTS`). Managed Agents bills session runtime on top of tokens and keeps chats in your Console until you delete them.
+This creates the agent in *your* Console. `claude-lock.json` is git-ignored, so everyone who clones the repo creates their own. The API reads the IDs from `claude-lock.json` (or `PCB_AGENT_ID` / `PCB_ENVIRONMENT_ID`). After changing a tool or `agent/prompt.md`, run `python -m agent.render` and `ant apply` again; a test fails if the agent file is out of date. Each chat is capped at $1 list price (`AGENT_BUDGET_CENTS`). Managed Agents bills session runtime on top of tokens and keeps chats in your Console until you delete them.
 
 ## 7. Project structure
 
@@ -278,7 +289,7 @@ pcb-inventory-assistant/
 │   └── runner.py                  # one chat turn: session events, run each tool call once
 ├── agents/pcb-inventory.md        # agent definition (generated), applied with `ant apply`
 ├── environments/pcb-inventory.yaml
-├── claude-lock.json               # Console IDs written by `ant apply`
+├── claude-lock.json               # your Console IDs from `ant apply` (git-ignored)
 ├── eval/
 │   ├── matching_testset.csv       # generated
 │   ├── eval_matching.py           # scores matching: rules only, or rules + Claude

@@ -11,3 +11,6 @@ data/seed/*.csv
 !data/seed/sample_*.csv
 eval/results/*
 !eval/results/.gitkeep
+
+# Console IDs from `ant apply`: each person creates their own agent
+claude-lock.json

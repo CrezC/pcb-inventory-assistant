@@ -73,7 +73,10 @@ class StockMovement(Base):
 
 
 class BuildHistory(Base):
-    """Boards built per day. The demand signal that forecasting learns from."""
+    """Imported history: boards built per day, one row for every day (0 = nothing built).
+
+    Builds completed in the app go to CompletedBuild; forecasting joins the two.
+    """
 
     __tablename__ = "build_history"
     __table_args__ = (UniqueConstraint("board_id", "date"),)
@@ -97,3 +100,15 @@ class Order(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     board: Mapped[Board] = relationship()
+
+
+class CompletedBuild(Base):
+    """One completed build order: the demand signal recorded by the app itself."""
+
+    __tablename__ = "completed_builds"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"), unique=True)
+    board_id: Mapped[int] = mapped_column(ForeignKey("boards.id", ondelete="CASCADE"), index=True)
+    date: Mapped[dt.date] = mapped_column(Date, index=True)
+    quantity: Mapped[int] = mapped_column(Integer)

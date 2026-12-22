@@ -1,9 +1,11 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import Board, Order, Part
+from app.models import Board, CompletedBuild, Order, Part
 from app.schemas import BuildCheckOut, BuildCheckRequest, OrderCreate, OrderOut, PlanCheckRequest
 from app.services.shortage import check_build, check_plan
 from app.services.stock import apply_movement
@@ -59,7 +61,7 @@ def _planned_order(db: Session, order_id: int) -> Order:
 
 @router.post("/orders/{order_id}/complete", response_model=OrderOut)
 def complete_order(order_id: int, db: Session = Depends(get_db)):
-    """Consume the BOM from stock. Refused (409) if any part is short."""
+    """Consume the BOM from stock and record the build for forecasting. Refused (409) if any part is short."""
     order = _planned_order(db, order_id)
     result = check_build(db, order.board_id, order.quantity)
     if not result.can_build:
@@ -67,6 +69,8 @@ def complete_order(order_id: int, db: Session = Depends(get_db)):
         raise HTTPException(409, {"message": "not enough stock", "shortages": short})
     for line in result.lines:
         apply_movement(db, db.get(Part, line.part_number), "consume", line.required, f"order:{order.id}")
+    db.add(CompletedBuild(order_id=order.id, board_id=order.board_id, date=date.today(),
+                          quantity=order.quantity))
     order.status = "completed"
     db.commit()
     return order

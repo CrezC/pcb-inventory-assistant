@@ -308,6 +308,8 @@ def orders_page():
     if planned.empty:
         return
     st.markdown("**Act on a planned order**")
+    st.caption("Completing an order takes its parts out of stock and adds the build to the forecast history. "
+               "The forecast counts it once the week is over.")
     c1, c2, c3 = st.columns([2, 1, 1])
     oid = c1.selectbox("Order", planned.id.tolist(),
                        format_func=lambda i: f"#{i}: {planned.set_index('id').loc[i, 'quantity']} x "

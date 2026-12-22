@@ -18,7 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.db import SessionLocal
-from app.models import Board, BOMLine, BuildHistory, Order, Part, StockMovement
+from app.models import Board, BOMLine, Order, Part, StockMovement
 from app.services import forecasting, reorder, shortage
 from llm.retrieval import Retriever, rule_decision
 
@@ -74,7 +74,8 @@ def _board_label(b: Board) -> str:
 
 # --- tools -------------------------------------------------------------------
 def overview(db: Session) -> dict:
-    last = db.scalar(select(func.max(BuildHistory.date)))
+    weekly = forecasting.weekly_history(db)
+    last = None if weekly.empty else weekly.week.max().date()  # forecasts start the day after
     return {
         "today": date.today().isoformat(),
         "build_history_until": last.isoformat() if last else None,
@@ -178,9 +179,9 @@ def forecast_board(db: Session, board: str, weeks: int = 8) -> dict:
     hist = forecasting.weekly_history(db)
     hist = hist[hist.board == b.id].tail(8)
     return {"board": _board_label(b), "model": model,
-            "recent_weeks": [{"week_start": w.date().isoformat(), "built": int(y)}
+            "recent_weeks": [{"week_ending": w.date().isoformat(), "built": int(y)}
                              for w, y in zip(hist.week, hist.y)],
-            "forecast": [{"week_start": w.date().isoformat(), "boards": round(float(y), 1)}
+            "forecast": [{"week_ending": w.date().isoformat(), "boards": round(float(y), 1)}
                          for w, y in zip(fc.week, fc.yhat)]}
 
 

@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 from app.services.reorder import explode_to_parts
-from ml.models import get_model
+from ml.models import fit_predict
 
 ERROR_WINDOW = 20   # most recent cutoffs used per (part, h)
 MIN_ERRORS = 6      # fewer than this -> no model sigma, caller falls back
@@ -35,7 +35,7 @@ def rolling_forecasts(weekly: pd.DataFrame, model: str, cutoffs: Iterable[pd.Tim
     """Fit on weeks <= each cutoff and forecast `horizon` weeks -> (cutoff, board, week, h, yhat)."""
     out = []
     for c in cutoffs:
-        fc = get_model(model).fit(weekly[weekly.week <= c]).predict(horizon)
+        fc = fit_predict(model, weekly[weekly.week <= c], horizon)
         fc["cutoff"] = c
         out.append(fc)
     return pd.concat(out, ignore_index=True)

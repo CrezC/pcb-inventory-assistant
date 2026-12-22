@@ -57,7 +57,7 @@ The assistant's loop runs on Anthropic's side (a Managed Agents session). When C
 | POST | `/builds/check` | Shortage report for one build (`include_open_orders` reserves stock for planned orders) |
 | POST | `/builds/check-plan` | Shortage report for several builds sharing stock |
 | GET, POST | `/builds/orders` | Build orders |
-| POST | `/builds/orders/{id}/complete` | Consume the BOM from stock; refused with 409 if anything is short |
+| POST | `/builds/orders/{id}/complete` | Consume the BOM from stock and record the build for forecasting; refused with 409 if anything is short |
 | POST | `/builds/orders/{id}/cancel` | Cancel a planned order |
 | GET | `/forecast/models` | Available models, the default, and the latest backtest summary |
 | GET | `/forecast/boards/{id}?weeks=8&model=` | Weekly build forecast for a board, with recent actuals |
@@ -254,7 +254,7 @@ pcb-inventory-assistant/
 ├── app/
 │   ├── main.py                    # FastAPI entry
 │   ├── db.py                      # SQLite connection
-│   ├── models.py                  # Part, Board, BOMLine, StockMovement, Order, BuildHistory
+│   ├── models.py                  # Part, Board, BOMLine, StockMovement, Order, BuildHistory, CompletedBuild
 │   ├── schemas.py                 # Pydantic request/response models
 │   ├── seed.py                    # load seed CSVs into SQLite
 │   ├── routers/
@@ -303,6 +303,7 @@ pcb-inventory-assistant/
 │   ├── test_api.py                # endpoints against a temp DB
 │   ├── test_forecasting.py        # features, models, no-leakage backtest
 │   ├── test_reorder.py            # reorder arithmetic
+│   ├── test_build_history.py      # completed orders -> forecast history
 │   ├── test_error_model.py        # model-error sigma (no look-ahead), ABC classes
 │   ├── test_matching.py           # parsing, retrieval, accept / review policy
 │   ├── test_agent.py              # tools, session event loop with a fake client
@@ -321,6 +322,8 @@ pcb-inventory-assistant/
 - **Why one BOM per board revision:** a design change gets a new revision so old builds still explain what they consumed.
 - **Why a naive baseline:** a forecast only matters if it beats "same as last month".
 - **Why forecast weekly board builds, not daily part demand:** 6 series instead of 106. Part demand is board demand × BOM, exactly. Daily data is mostly the weekday pattern plus noise, and reorders are reviewed weekly anyway.
+- **Why completed builds are stored apart from imported history:** in the import, a missing day means "no data". Once orders are completed in the app, a day without one is a real zero. Weeks between the two are left out instead of being read as a collapse in demand, and a week only counts once it's over.
+- **Why new boards start on the baseline:** XGBoost and Prophet can't learn from a few weeks, so a board gets its recent average until it has more than 13 weeks of history.
 - **Why score total demand over the horizon:** a reorder decision depends on demand summed over the lead time, not on any single week. Judged week by week, the models look no better than naive; judged on what the decision uses, they clearly are.
 - **Why one global XGBoost:** 6 boards × ~100 weeks is too little data for one model per board. Scaling each board by its recent level lets one model learn shared shape (seasonality, momentum).
 - **Why safety stock from risk-period errors, not σ × √weeks:** the textbook formula assumes weekly errors are independent. Seasonality and multi-day promos keep a forecast wrong in the same direction for weeks, and in simulation the textbook buffer was about half what was needed.
@@ -341,6 +344,8 @@ pcb-inventory-assistant/
 - Synthetic data; real demand may be lumpier.
 - Single-user SQLite; no auth.
 - No attrition / scrap allowance in shortage checks yet (real lines lose a few % of passives to pick-and-place).
+- `python -m ml.backtest` and the reorder simulation score the generated CSV history, not builds completed in the app. Live forecasts and safety stock use both.
+- The forecast assumes every build goes through a completed order. If builds happen without one, demand looks lower than it is.
 - Open purchase orders aren't tracked, so the reorder report doesn't know what is already on order (the simulator does).
 - Model-error safety stock needs about 30 weeks of history per model. With less, parts fall back to naive-error safety stock (`sigma_source` in the report says which).
 - ABC classes use unit cost × last year's usage, so a new part with no history is classed C.

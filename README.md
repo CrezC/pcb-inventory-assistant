@@ -173,7 +173,7 @@ The first start installs what it needs (a few minutes, once) and creates sample 
 ### With commands
 
 ```bash
-git clone https://github.com/<you>/pcb-inventory-assistant
+git clone https://github.com/CrezC/pcb-inventory-assistant
 cd pcb-inventory-assistant
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt

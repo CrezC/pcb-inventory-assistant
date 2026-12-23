@@ -11,6 +11,12 @@ data/seed/*.csv
 !data/seed/sample_*.csv
 eval/results/*
 !eval/results/.gitkeep
+# Scores the app reads: which forecast model to use, and the Model results page
+!eval/results/forecast_backtest.json
+!eval/results/reorder_simulation.json
 
 # Console IDs from `ant apply`: each person creates their own agent
 claude-lock.json
+
+# Log of the last run (start.py)
+data/app.log

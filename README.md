@@ -26,7 +26,7 @@ This project tackles each one with the simplest tool that works: rules where rul
 | Demand forecasting | Baseline vs Prophet vs XGBoost, rolling-origin backtest | Pick the model that beats the baseline | ✅ |
 | Reorder suggestions | Forecast over lead time + safety stock | Turns the forecast into a decision | ✅ |
 | Reorder policy simulation | Replay 26 weeks of demand against each policy | Checks the decision, not just the forecast | ✅ |
-| Dashboard | Streamlit, talking only to the API | One screen per job: stock, builds, forecast, what to order | ✅ |
+| App for everyday use | Streamlit, talking only to the API; starts with a double-click | One page per job in plain words; the technical pages are behind a switch | ✅ |
 | Part matching from messy input | Fuzzy retrieval + rules, Claude for unsure lines, human review | Turns invoice and BOM lines into our Part #s, and receives them into stock | ✅ |
 | Plain-language questions | Claude Managed Agents with 9 read-only tools over the same services | "Can we build 50 RF-AMP-100 next week?" answered from live stock, BOMs and forecasts | ✅ |
 
@@ -162,6 +162,16 @@ The questions cover a build check ("Can we build 50 RF-AMP-100 next week?" → 2
 
 ## 6. Quick start
 
+### Without any commands (Windows)
+
+1. Install [Python 3.12](https://www.python.org/downloads/) and tick **Add python.exe to PATH** on the first screen.
+2. On GitHub, choose **Code → Download ZIP**, then right-click the file and choose **Extract All**.
+3. In the extracted folder, double-click **Start PCB Inventory**. If Windows asks whether to run it, choose **Run**.
+
+The first start installs what it needs (a few minutes, once) and creates sample data. After that it opens in the browser in about 15 seconds. Keep the black window open while you work, and close it to stop. On Mac or Linux, run `python3 start.py` instead.
+
+### With commands
+
 ```bash
 git clone https://github.com/<you>/pcb-inventory-assistant
 cd pcb-inventory-assistant
@@ -185,7 +195,7 @@ curl "localhost:8000/forecast/boards/1?weeks=8"   # RF-AMP-100 forecast
 
 On Windows, if `pytest` or `uvicorn` is "not recognized", either activate the venv or run them as `python -m pytest` and `python -m uvicorn ...`.
 
-Then open the dashboard, in a second terminal while the API is running:
+Then open the app, in a second terminal while the API is running (`python start.py` does both at once):
 
 ```bash
 python -m streamlit run ui/streamlit_app.py   # http://localhost:8501
@@ -193,19 +203,18 @@ python -m streamlit run ui/streamlit_app.py   # http://localhost:8501
 
 | Page | What you can do |
 | --- | --- |
-| Overview | Stock value, how many of each board you can build now and which part limits it, the top items to order |
-| Parts & stock | Search and filter parts; receive, consume or adjust stock; edit location, cost and lead time; see movement history |
-| Boards & BOMs | Each board's parts list, component count and parts cost per board |
-| Build check | Can we build N? Short parts highlighted, with the earliest date a full kit could arrive. A second tab checks several builds together |
-| Build orders | Plan builds, complete them (consumes stock, refused if anything is short) or cancel them |
-| Forecast | Actual vs forecast weekly builds per board, for any model and horizon |
-| Reorder | What to order now; change the model, safety factor or ABC; download as CSV |
-| Model results | Backtest scores and the reorder-policy trade-off chart |
+| Home | Pick a job; see what's out of stock, overdue or due for ordering, and how many of each board you could build |
+| Ask a question | Type a question in plain language |
+| A delivery arrived | Paste a packing slip; sure matches are ticked, you check the rest, then add them to stock |
+| Parts | Find a part and its shelf, record stock that arrived or was used, correct a count, add a new part |
+| What to order | The shopping list, most urgent first; download it for Excel |
+| Can we build it? | Yes or no, what's missing, and when it could arrive; for one board or several together |
+| Builds | Plan builds, mark them as built (takes the parts out of stock, after a confirmation) or cancel them |
+| Boards | See a board's parts and cost; add a board, or a new version copied from an old one |
 
-| Ask the assistant | Chat in plain language; each answer shows the tools it used, the chat's cost and a trace link |
-| Match part names | Paste invoice or BOM lines, see the matched Part # with status ok / confirm (Claude's likely pick) / check, fix any by hand, and receive the ticked quantities into stock |
+**Show advanced pages** in the sidebar adds the forecast chart, reorder settings (model, safety factor, ABC) and model test results.
 
-Set `API_URL` if the API isn't at `http://localhost:8000`.
+Set `API_URL` if the API isn't at `http://127.0.0.1:8000`.
 
 ### Claude features use your own Anthropic account
 
@@ -214,7 +223,7 @@ Everything above runs with no Anthropic account and no API key. Two features use
 | Without an account | With your own account |
 | --- | --- |
 | Part matching uses the rules alone; unsure lines go to review | Claude also looks at the unsure lines |
-| The "Ask the assistant" page says it isn't set up | The assistant answers, in your own Console |
+| The "Ask a question" page says it isn't set up | The assistant answers, in your own Console |
 
 The repo holds no credentials and no agent IDs. Calls are billed to whoever runs the code, under their own sign-in. If you deploy a public demo, don't give it a key unless you're happy to pay for strangers' questions.
 
@@ -246,6 +255,8 @@ This creates the agent in *your* Console. `claude-lock.json` is git-ignored, so 
 ```
 pcb-inventory-assistant/
 ├── README.md
+├── Start PCB Inventory.bat        # double-click to start (Windows)
+├── start.py                       # first-time setup, then API + app + browser
 ├── requirements.txt
 ├── .env.example
 ├── data/
@@ -296,7 +307,10 @@ pcb-inventory-assistant/
 │   ├── eval_agent.py              # 10 assistant questions graded against the DB
 │   └── results/                   # forecast_backtest.{csv,json}, reorder_simulation.json
 ├── ui/
-│   └── streamlit_app.py           # dashboard (10 pages); all data comes from the API
+│   ├── streamlit_app.py           # menu; all data comes from the API
+│   ├── friendly.py                # the everyday pages
+│   ├── advanced.py                # forecast chart, reorder settings, model results
+│   └── common.py                  # API calls, plain-language names
 ├── .streamlit/config.toml         # theme; usage statistics off
 ├── tests/
 │   ├── test_shortage.py           # pure arithmetic
@@ -304,6 +318,7 @@ pcb-inventory-assistant/
 │   ├── test_forecasting.py        # features, models, no-leakage backtest
 │   ├── test_reorder.py            # reorder arithmetic
 │   ├── test_build_history.py      # completed orders -> forecast history
+│   ├── test_ui.py                 # drives the everyday pages like a person would
 │   ├── test_error_model.py        # model-error sigma (no look-ahead), ABC classes
 │   ├── test_matching.py           # parsing, retrieval, accept / review policy
 │   ├── test_agent.py              # tools, session event loop with a fake client
@@ -315,6 +330,7 @@ pcb-inventory-assistant/
 
 ## 8. Design decisions
 
+- **Why the everyday pages hide the models:** someone receiving a delivery shouldn't have to know what a safety factor is. Pages are named after jobs, stock corrections ask "how many are on the shelf?" instead of for a signed adjustment, and anything hard to undo asks first. The settings are one switch away.
 - **Why the dashboard only talks to the API:** one source of truth. The dashboard can't compute a different shortage or reorder number than the API does, and anything it can do, a script can do through the API too.
 - **Why rules for shortages, not ML:** it's exact arithmetic, and a model would only add error.
 - **Why a stock movement log instead of editing `on_hand`:** every change has a reason and a reference (`order:12`, `initial-count`), so a wrong count can be traced. Stock can never go negative; a build that would make it negative is refused.

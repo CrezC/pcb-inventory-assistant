@@ -1,8 +1,13 @@
 [browser]
 gatherUsageStats = false
 
+[client]
+toolbarMode = "minimal"
+
 [server]
 headless = true
+address = "127.0.0.1"
 
 [theme]
 primaryColor = "#1f6feb"
+baseFontSize = 17

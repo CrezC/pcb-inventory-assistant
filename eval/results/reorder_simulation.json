@@ -1,0 +1,630 @@
+{
+  "weeks": 26,
+  "holding_rate": 0.25,
+  "order_cost": 25.0,
+  "start": "2026-06-01",
+  "end": "2026-11-29",
+  "parts": 106,
+  "abc_counts": {
+    "A": 24,
+    "B": 27,
+    "C": 55
+  },
+  "policies": {
+    "fixed +14d": {
+      "stockout_part_days": 347,
+      "stockout_rate_pct": 1.8,
+      "fill_rate_pct": 99.05,
+      "avg_inventory_value": 24497.78,
+      "orders_placed": 521,
+      "stockout_part_days_by_class": {
+        "A": 171,
+        "B": 146,
+        "C": 30
+      },
+      "holding_cost": 3062.22,
+      "ordering_cost": 13025.0,
+      "total_cost": 16087.22
+    },
+    "fixed +21d": {
+      "stockout_part_days": 148,
+      "stockout_rate_pct": 0.77,
+      "fill_rate_pct": 99.82,
+      "avg_inventory_value": 29697.0,
+      "orders_placed": 547,
+      "stockout_part_days_by_class": {
+        "A": 89,
+        "B": 54,
+        "C": 5
+      },
+      "holding_cost": 3712.12,
+      "ordering_cost": 13675.0,
+      "total_cost": 17387.12
+    },
+    "fixed +28d": {
+      "stockout_part_days": 71,
+      "stockout_rate_pct": 0.37,
+      "fill_rate_pct": 99.95,
+      "avg_inventory_value": 34661.98,
+      "orders_placed": 565,
+      "stockout_part_days_by_class": {
+        "A": 57,
+        "B": 14,
+        "C": 0
+      },
+      "holding_cost": 4332.75,
+      "ordering_cost": 14125.0,
+      "total_cost": 18457.75
+    },
+    "fixed +35d": {
+      "stockout_part_days": 21,
+      "stockout_rate_pct": 0.11,
+      "fill_rate_pct": 99.99,
+      "avg_inventory_value": 41701.02,
+      "orders_placed": 596,
+      "stockout_part_days_by_class": {
+        "A": 17,
+        "B": 4,
+        "C": 0
+      },
+      "holding_cost": 5212.63,
+      "ordering_cost": 14900.0,
+      "total_cost": 20112.63
+    },
+    "fixed +42d": {
+      "stockout_part_days": 3,
+      "stockout_rate_pct": 0.02,
+      "fill_rate_pct": 100.0,
+      "avg_inventory_value": 47176.66,
+      "orders_placed": 607,
+      "stockout_part_days_by_class": {
+        "A": 3,
+        "B": 0,
+        "C": 0
+      },
+      "holding_cost": 5897.08,
+      "ordering_cost": 15175.0,
+      "total_cost": 21072.08
+    },
+    "forecast:baseline model+abc z=0.75": {
+      "stockout_part_days": 193,
+      "stockout_rate_pct": 1.0,
+      "fill_rate_pct": 99.49,
+      "avg_inventory_value": 36874.76,
+      "orders_placed": 402,
+      "stockout_part_days_by_class": {
+        "A": 135,
+        "B": 57,
+        "C": 1
+      },
+      "holding_cost": 4609.35,
+      "ordering_cost": 10050.0,
+      "total_cost": 14659.35
+    },
+    "forecast:baseline model+abc z=1": {
+      "stockout_part_days": 140,
+      "stockout_rate_pct": 0.73,
+      "fill_rate_pct": 99.63,
+      "avg_inventory_value": 38536.0,
+      "orders_placed": 406,
+      "stockout_part_days_by_class": {
+        "A": 108,
+        "B": 31,
+        "C": 1
+      },
+      "holding_cost": 4817.0,
+      "ordering_cost": 10150.0,
+      "total_cost": 14967.0
+    },
+    "forecast:baseline model+abc z=1.65": {
+      "stockout_part_days": 58,
+      "stockout_rate_pct": 0.3,
+      "fill_rate_pct": 99.86,
+      "avg_inventory_value": 42457.24,
+      "orders_placed": 413,
+      "stockout_part_days_by_class": {
+        "A": 43,
+        "B": 14,
+        "C": 1
+      },
+      "holding_cost": 5307.15,
+      "ordering_cost": 10325.0,
+      "total_cost": 15632.15
+    },
+    "forecast:baseline model+abc z=2.33": {
+      "stockout_part_days": 15,
+      "stockout_rate_pct": 0.08,
+      "fill_rate_pct": 99.96,
+      "avg_inventory_value": 46624.95,
+      "orders_placed": 424,
+      "stockout_part_days_by_class": {
+        "A": 13,
+        "B": 1,
+        "C": 1
+      },
+      "holding_cost": 5828.12,
+      "ordering_cost": 10600.0,
+      "total_cost": 16428.12
+    },
+    "forecast:baseline model z=0.75": {
+      "stockout_part_days": 404,
+      "stockout_rate_pct": 2.09,
+      "fill_rate_pct": 98.78,
+      "avg_inventory_value": 33848.21,
+      "orders_placed": 577,
+      "stockout_part_days_by_class": {
+        "A": 135,
+        "B": 103,
+        "C": 166
+      },
+      "holding_cost": 4231.03,
+      "ordering_cost": 14425.0,
+      "total_cost": 18656.03
+    },
+    "forecast:baseline model z=1": {
+      "stockout_part_days": 322,
+      "stockout_rate_pct": 1.67,
+      "fill_rate_pct": 99.06,
+      "avg_inventory_value": 35507.31,
+      "orders_placed": 581,
+      "stockout_part_days_by_class": {
+        "A": 108,
+        "B": 78,
+        "C": 136
+      },
+      "holding_cost": 4438.41,
+      "ordering_cost": 14525.0,
+      "total_cost": 18963.41
+    },
+    "forecast:baseline model z=1.65": {
+      "stockout_part_days": 132,
+      "stockout_rate_pct": 0.68,
+      "fill_rate_pct": 99.58,
+      "avg_inventory_value": 39697.33,
+      "orders_placed": 596,
+      "stockout_part_days_by_class": {
+        "A": 43,
+        "B": 25,
+        "C": 64
+      },
+      "holding_cost": 4962.17,
+      "ordering_cost": 14900.0,
+      "total_cost": 19862.17
+    },
+    "forecast:baseline model z=2.33": {
+      "stockout_part_days": 40,
+      "stockout_rate_pct": 0.21,
+      "fill_rate_pct": 99.84,
+      "avg_inventory_value": 44172.38,
+      "orders_placed": 605,
+      "stockout_part_days_by_class": {
+        "A": 13,
+        "B": 7,
+        "C": 20
+      },
+      "holding_cost": 5521.55,
+      "ordering_cost": 15125.0,
+      "total_cost": 20646.55
+    },
+    "forecast:baseline naive z=0.75": {
+      "stockout_part_days": 388,
+      "stockout_rate_pct": 2.01,
+      "fill_rate_pct": 99.0,
+      "avg_inventory_value": 33973.16,
+      "orders_placed": 576,
+      "stockout_part_days_by_class": {
+        "A": 126,
+        "B": 93,
+        "C": 169
+      },
+      "holding_cost": 4246.65,
+      "ordering_cost": 14400.0,
+      "total_cost": 18646.65
+    },
+    "forecast:baseline naive z=1": {
+      "stockout_part_days": 289,
+      "stockout_rate_pct": 1.5,
+      "fill_rate_pct": 99.36,
+      "avg_inventory_value": 35424.96,
+      "orders_placed": 582,
+      "stockout_part_days_by_class": {
+        "A": 101,
+        "B": 75,
+        "C": 113
+      },
+      "holding_cost": 4428.12,
+      "ordering_cost": 14550.0,
+      "total_cost": 18978.12
+    },
+    "forecast:baseline naive z=1.65": {
+      "stockout_part_days": 116,
+      "stockout_rate_pct": 0.6,
+      "fill_rate_pct": 99.76,
+      "avg_inventory_value": 40293.07,
+      "orders_placed": 594,
+      "stockout_part_days_by_class": {
+        "A": 26,
+        "B": 35,
+        "C": 55
+      },
+      "holding_cost": 5036.63,
+      "ordering_cost": 14850.0,
+      "total_cost": 19886.63
+    },
+    "forecast:baseline naive z=2.33": {
+      "stockout_part_days": 40,
+      "stockout_rate_pct": 0.21,
+      "fill_rate_pct": 99.91,
+      "avg_inventory_value": 45008.44,
+      "orders_placed": 606,
+      "stockout_part_days_by_class": {
+        "A": 7,
+        "B": 4,
+        "C": 29
+      },
+      "holding_cost": 5626.05,
+      "ordering_cost": 15150.0,
+      "total_cost": 20776.05
+    },
+    "forecast:prophet model+abc z=0.75": {
+      "stockout_part_days": 158,
+      "stockout_rate_pct": 0.82,
+      "fill_rate_pct": 99.69,
+      "avg_inventory_value": 33125.17,
+      "orders_placed": 428,
+      "stockout_part_days_by_class": {
+        "A": 132,
+        "B": 26,
+        "C": 0
+      },
+      "holding_cost": 4140.65,
+      "ordering_cost": 10700.0,
+      "total_cost": 14840.65
+    },
+    "forecast:prophet model+abc z=1": {
+      "stockout_part_days": 117,
+      "stockout_rate_pct": 0.61,
+      "fill_rate_pct": 99.77,
+      "avg_inventory_value": 34447.4,
+      "orders_placed": 431,
+      "stockout_part_days_by_class": {
+        "A": 91,
+        "B": 26,
+        "C": 0
+      },
+      "holding_cost": 4305.93,
+      "ordering_cost": 10775.0,
+      "total_cost": 15080.93
+    },
+    "forecast:prophet model+abc z=1.65": {
+      "stockout_part_days": 59,
+      "stockout_rate_pct": 0.31,
+      "fill_rate_pct": 99.93,
+      "avg_inventory_value": 38299.86,
+      "orders_placed": 435,
+      "stockout_part_days_by_class": {
+        "A": 51,
+        "B": 8,
+        "C": 0
+      },
+      "holding_cost": 4787.48,
+      "ordering_cost": 10875.0,
+      "total_cost": 15662.48
+    },
+    "forecast:prophet model+abc z=2.33": {
+      "stockout_part_days": 36,
+      "stockout_rate_pct": 0.19,
+      "fill_rate_pct": 99.98,
+      "avg_inventory_value": 42834.31,
+      "orders_placed": 440,
+      "stockout_part_days_by_class": {
+        "A": 32,
+        "B": 4,
+        "C": 0
+      },
+      "holding_cost": 5354.29,
+      "ordering_cost": 11000.0,
+      "total_cost": 16354.29
+    },
+    "forecast:prophet model z=0.75": {
+      "stockout_part_days": 443,
+      "stockout_rate_pct": 2.3,
+      "fill_rate_pct": 98.76,
+      "avg_inventory_value": 30410.87,
+      "orders_placed": 588,
+      "stockout_part_days_by_class": {
+        "A": 132,
+        "B": 65,
+        "C": 246
+      },
+      "holding_cost": 3801.36,
+      "ordering_cost": 14700.0,
+      "total_cost": 18501.36
+    },
+    "forecast:prophet model z=1": {
+      "stockout_part_days": 339,
+      "stockout_rate_pct": 1.76,
+      "fill_rate_pct": 99.16,
+      "avg_inventory_value": 31772.92,
+      "orders_placed": 602,
+      "stockout_part_days_by_class": {
+        "A": 91,
+        "B": 35,
+        "C": 213
+      },
+      "holding_cost": 3971.61,
+      "ordering_cost": 15050.0,
+      "total_cost": 19021.61
+    },
+    "forecast:prophet model z=1.65": {
+      "stockout_part_days": 191,
+      "stockout_rate_pct": 0.99,
+      "fill_rate_pct": 99.71,
+      "avg_inventory_value": 35689.97,
+      "orders_placed": 623,
+      "stockout_part_days_by_class": {
+        "A": 51,
+        "B": 23,
+        "C": 117
+      },
+      "holding_cost": 4461.25,
+      "ordering_cost": 15575.0,
+      "total_cost": 20036.25
+    },
+    "forecast:prophet model z=2.33": {
+      "stockout_part_days": 72,
+      "stockout_rate_pct": 0.37,
+      "fill_rate_pct": 99.9,
+      "avg_inventory_value": 40376.08,
+      "orders_placed": 642,
+      "stockout_part_days_by_class": {
+        "A": 32,
+        "B": 6,
+        "C": 34
+      },
+      "holding_cost": 5047.01,
+      "ordering_cost": 16050.0,
+      "total_cost": 21097.01
+    },
+    "forecast:prophet naive z=0.75": {
+      "stockout_part_days": 421,
+      "stockout_rate_pct": 2.18,
+      "fill_rate_pct": 98.81,
+      "avg_inventory_value": 30736.73,
+      "orders_placed": 595,
+      "stockout_part_days_by_class": {
+        "A": 101,
+        "B": 74,
+        "C": 246
+      },
+      "holding_cost": 3842.09,
+      "ordering_cost": 14875.0,
+      "total_cost": 18717.09
+    },
+    "forecast:prophet naive z=1": {
+      "stockout_part_days": 322,
+      "stockout_rate_pct": 1.67,
+      "fill_rate_pct": 99.22,
+      "avg_inventory_value": 32612.61,
+      "orders_placed": 607,
+      "stockout_part_days_by_class": {
+        "A": 70,
+        "B": 64,
+        "C": 188
+      },
+      "holding_cost": 4076.58,
+      "ordering_cost": 15175.0,
+      "total_cost": 19251.58
+    },
+    "forecast:prophet naive z=1.65": {
+      "stockout_part_days": 98,
+      "stockout_rate_pct": 0.51,
+      "fill_rate_pct": 99.86,
+      "avg_inventory_value": 37259.67,
+      "orders_placed": 627,
+      "stockout_part_days_by_class": {
+        "A": 24,
+        "B": 8,
+        "C": 66
+      },
+      "holding_cost": 4657.46,
+      "ordering_cost": 15675.0,
+      "total_cost": 20332.46
+    },
+    "forecast:prophet naive z=2.33": {
+      "stockout_part_days": 36,
+      "stockout_rate_pct": 0.19,
+      "fill_rate_pct": 99.95,
+      "avg_inventory_value": 42535.45,
+      "orders_placed": 645,
+      "stockout_part_days_by_class": {
+        "A": 7,
+        "B": 3,
+        "C": 26
+      },
+      "holding_cost": 5316.93,
+      "ordering_cost": 16125.0,
+      "total_cost": 21441.93
+    },
+    "forecast:xgb model+abc z=0.75": {
+      "stockout_part_days": 47,
+      "stockout_rate_pct": 0.24,
+      "fill_rate_pct": 99.93,
+      "avg_inventory_value": 38998.56,
+      "orders_placed": 373,
+      "stockout_part_days_by_class": {
+        "A": 39,
+        "B": 8,
+        "C": 0
+      },
+      "holding_cost": 4874.82,
+      "ordering_cost": 9325.0,
+      "total_cost": 14199.82
+    },
+    "forecast:xgb model+abc z=1": {
+      "stockout_part_days": 31,
+      "stockout_rate_pct": 0.16,
+      "fill_rate_pct": 99.96,
+      "avg_inventory_value": 41128.7,
+      "orders_placed": 374,
+      "stockout_part_days_by_class": {
+        "A": 23,
+        "B": 8,
+        "C": 0
+      },
+      "holding_cost": 5141.09,
+      "ordering_cost": 9350.0,
+      "total_cost": 14491.09
+    },
+    "forecast:xgb model+abc z=1.65": {
+      "stockout_part_days": 10,
+      "stockout_rate_pct": 0.05,
+      "fill_rate_pct": 99.99,
+      "avg_inventory_value": 45113.38,
+      "orders_placed": 383,
+      "stockout_part_days_by_class": {
+        "A": 10,
+        "B": 0,
+        "C": 0
+      },
+      "holding_cost": 5639.17,
+      "ordering_cost": 9575.0,
+      "total_cost": 15214.17
+    },
+    "forecast:xgb model+abc z=2.33": {
+      "stockout_part_days": 1,
+      "stockout_rate_pct": 0.01,
+      "fill_rate_pct": 100.0,
+      "avg_inventory_value": 49321.42,
+      "orders_placed": 388,
+      "stockout_part_days_by_class": {
+        "A": 1,
+        "B": 0,
+        "C": 0
+      },
+      "holding_cost": 6165.18,
+      "ordering_cost": 9700.0,
+      "total_cost": 15865.18
+    },
+    "forecast:xgb model z=0.75": {
+      "stockout_part_days": 252,
+      "stockout_rate_pct": 1.31,
+      "fill_rate_pct": 99.44,
+      "avg_inventory_value": 35648.56,
+      "orders_placed": 536,
+      "stockout_part_days_by_class": {
+        "A": 39,
+        "B": 35,
+        "C": 178
+      },
+      "holding_cost": 4456.07,
+      "ordering_cost": 13400.0,
+      "total_cost": 17856.07
+    },
+    "forecast:xgb model z=1": {
+      "stockout_part_days": 197,
+      "stockout_rate_pct": 1.02,
+      "fill_rate_pct": 99.56,
+      "avg_inventory_value": 37776.61,
+      "orders_placed": 535,
+      "stockout_part_days_by_class": {
+        "A": 23,
+        "B": 28,
+        "C": 146
+      },
+      "holding_cost": 4722.08,
+      "ordering_cost": 13375.0,
+      "total_cost": 18097.08
+    },
+    "forecast:xgb model z=1.65": {
+      "stockout_part_days": 69,
+      "stockout_rate_pct": 0.36,
+      "fill_rate_pct": 99.75,
+      "avg_inventory_value": 42048.26,
+      "orders_placed": 557,
+      "stockout_part_days_by_class": {
+        "A": 10,
+        "B": 6,
+        "C": 53
+      },
+      "holding_cost": 5256.03,
+      "ordering_cost": 13925.0,
+      "total_cost": 19181.03
+    },
+    "forecast:xgb model z=2.33": {
+      "stockout_part_days": 46,
+      "stockout_rate_pct": 0.24,
+      "fill_rate_pct": 99.85,
+      "avg_inventory_value": 46446.18,
+      "orders_placed": 572,
+      "stockout_part_days_by_class": {
+        "A": 1,
+        "B": 0,
+        "C": 45
+      },
+      "holding_cost": 5805.77,
+      "ordering_cost": 14300.0,
+      "total_cost": 20105.77
+    },
+    "forecast:xgb naive z=0.75": {
+      "stockout_part_days": 256,
+      "stockout_rate_pct": 1.33,
+      "fill_rate_pct": 99.43,
+      "avg_inventory_value": 36476.48,
+      "orders_placed": 528,
+      "stockout_part_days_by_class": {
+        "A": 47,
+        "B": 34,
+        "C": 175
+      },
+      "holding_cost": 4559.56,
+      "ordering_cost": 13200.0,
+      "total_cost": 17759.56
+    },
+    "forecast:xgb naive z=1": {
+      "stockout_part_days": 192,
+      "stockout_rate_pct": 1.0,
+      "fill_rate_pct": 99.57,
+      "avg_inventory_value": 38920.35,
+      "orders_placed": 529,
+      "stockout_part_days_by_class": {
+        "A": 32,
+        "B": 13,
+        "C": 147
+      },
+      "holding_cost": 4865.04,
+      "ordering_cost": 13225.0,
+      "total_cost": 18090.04
+    },
+    "forecast:xgb naive z=1.65": {
+      "stockout_part_days": 91,
+      "stockout_rate_pct": 0.47,
+      "fill_rate_pct": 99.76,
+      "avg_inventory_value": 43998.3,
+      "orders_placed": 550,
+      "stockout_part_days_by_class": {
+        "A": 11,
+        "B": 4,
+        "C": 76
+      },
+      "holding_cost": 5499.79,
+      "ordering_cost": 13750.0,
+      "total_cost": 19249.79
+    },
+    "forecast:xgb naive z=2.33": {
+      "stockout_part_days": 41,
+      "stockout_rate_pct": 0.21,
+      "fill_rate_pct": 99.87,
+      "avg_inventory_value": 49032.47,
+      "orders_placed": 562,
+      "stockout_part_days_by_class": {
+        "A": 2,
+        "B": 2,
+        "C": 37
+      },
+      "holding_cost": 6129.06,
+      "ordering_cost": 14050.0,
+      "total_cost": 20179.06
+    }
+  }
+}
